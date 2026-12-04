@@ -11,7 +11,7 @@
     --card-foreground: 220 47% 8%;
     --popover: 0 0% 100%;
     --popover-foreground: 220 47% 8%;
-    --primary: 215 76% 50%;
+    --primary: 0 0% 5%;
     --primary-foreground: 0 0% 100%;
     --secondary: 213 40% 92%;
     --secondary-foreground: 220 47% 8%;
@@ -23,7 +23,7 @@
     --destructive-foreground: 0 0% 100%;
     --border: 214 30% 86%;
     --input: 214 30% 86%;
-    --ring: 215 76% 50%;
+    --ring: 0 0% 5%;
     --chart-1: 215 76% 50%;
     --chart-2: 35 100% 45%;
     --chart-3: 197 60% 40%;
@@ -31,27 +31,27 @@
     --chart-5: 160 55% 40%;
     --radius: 0.75rem;
 
-    /* Pilaris palette — light */
-    --surface: 215 50% 95%;
-    --surface-deep: 215 52% 91%;
+    /* Pilaris palette — light (monocromático) */
+    --surface: 0 0% 94%;
+    --surface-deep: 0 0% 89%;
     --surface-solid: 0 0% 100%;
-    --ink: 220 47% 8%;
-    --ink-soft: 217 24% 32%;
-    --ink-muted: 218 16% 47%;
-    --brand: 215 76% 50%;
+    --ink: 0 0% 4%;
+    --ink-soft: 0 0% 24%;
+    --ink-muted: 0 0% 45%;
+    --brand: 0 0% 5%;
     --brand-ink: 0 0% 100%;
-    --brand2: 36 100% 39%;
-    --brand-glow: rgba(29, 111, 224, 0.22);
+    --brand2: 30 100% 33%;
+    --brand-glow: rgba(0, 0, 0, 0.12);
     --brand2-glow: rgba(255, 159, 28, 0.18);
-    --bg-top: rgba(255, 255, 255, 0.65);
+    --bg-top: rgba(255, 255, 255, 0.7);
 
     /* Liquid Glass surfaces */
-    --glass-bg: rgba(255, 255, 255, 0.58);
-    --glass-bg-strong: rgba(255, 255, 255, 0.8);
-    --glass-border: rgba(255, 255, 255, 0.9);
-    --glass-sheen: rgba(255, 255, 255, 0.85);
-    --glass-shadow: 0 24px 48px -32px rgba(13, 42, 90, 0.5);
-    --grid-line: rgba(11, 18, 32, 0.05);
+    --glass-bg: rgba(255, 255, 255, 0.62);
+    --glass-bg-strong: rgba(255, 255, 255, 0.88);
+    --glass-border: rgba(255, 255, 255, 0.95);
+    --glass-sheen: rgba(255, 255, 255, 0.9);
+    --glass-shadow: 0 24px 48px -32px rgba(0, 0, 0, 0.3);
+    --grid-line: rgba(0, 0, 0, 0.05);
 
     /* Type */
     --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -77,8 +77,8 @@
     --card-foreground: 218 57% 97%;
     --popover: 220 40% 7%;
     --popover-foreground: 218 57% 97%;
-    --primary: 213 100% 59%;
-    --primary-foreground: 222 50% 4%;
+    --primary: 0 0% 100%;
+    --primary-foreground: 0 0% 4%;
     --secondary: 220 30% 12%;
     --secondary-foreground: 218 57% 97%;
     --muted: 220 30% 12%;
@@ -89,33 +89,33 @@
     --destructive-foreground: 0 0% 100%;
     --border: 220 25% 18%;
     --input: 220 25% 18%;
-    --ring: 213 100% 59%;
+    --ring: 0 0% 100%;
     --chart-1: 213 100% 59%;
     --chart-2: 35 100% 55%;
     --chart-3: 190 90% 60%;
     --chart-4: 265 85% 70%;
     --chart-5: 160 70% 55%;
 
-    /* Pilaris palette — dark */
-    --surface: 222 50% 4%;
-    --surface-deep: 225 67% 2%;
-    --surface-solid: 220 47% 8%;
-    --ink: 218 57% 97%;
-    --ink-soft: 218 12% 74%;
-    --ink-muted: 215 10% 56%;
-    --brand: 213 100% 59%;
-    --brand-ink: 222 50% 4%;
-    --brand2: 35 100% 55%;
-    --brand-glow: rgba(47, 140, 255, 0.3);
-    --brand2-glow: rgba(255, 159, 28, 0.14);
-    --bg-top: rgba(14, 34, 68, 0.72);
+    /* Pilaris palette — dark (preto e branco) */
+    --surface: 0 0% 0%;
+    --surface-deep: 0 0% 0%;
+    --surface-solid: 0 0% 5%;
+    --ink: 0 0% 100%;
+    --ink-soft: 0 0% 76%;
+    --ink-muted: 0 0% 56%;
+    --brand: 0 0% 100%;
+    --brand-ink: 0 0% 4%;
+    --brand2: 35 100% 58%;
+    --brand-glow: rgba(255, 255, 255, 0.13);
+    --brand2-glow: rgba(255, 159, 28, 0.1);
+    --bg-top: rgba(255, 255, 255, 0.05);
 
-    --glass-bg: rgba(255, 255, 255, 0.06);
-    --glass-bg-strong: rgba(255, 255, 255, 0.11);
-    --glass-border: rgba(255, 255, 255, 0.35);
-    --glass-sheen: rgba(255, 255, 255, 0.16);
-    --glass-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.9);
-    --grid-line: rgba(255, 255, 255, 0.045);
+    --glass-bg: rgba(16, 16, 17, 0.55);
+    --glass-bg-strong: rgba(34, 34, 36, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.3);
+    --glass-sheen: rgba(255, 255, 255, 0.09);
+    --glass-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.95);
+    --grid-line: rgba(255, 255, 255, 0.05);
 
     --sidebar-background: 222 50% 4%;
     --sidebar-foreground: 218 57% 97%;

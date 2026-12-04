@@ -1,0 +1,89 @@
+{
+  "name": "Book",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "shelf": {
+      "type": "string"
+    },
+    "year": {
+      "type": "number"
+    },
+    "pages": {
+      "type": "number"
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "Fundamentos",
+        "Intermedi\u00e1rio",
+        "Avan\u00e7ado",
+        "Normas"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red",
+        "blue"
+      ]
+    },
+    "cover_style": {
+      "type": "string",
+      "enum": [
+        "noir",
+        "graphite",
+        "steel",
+        "paper",
+        "sand"
+      ],
+      "enumColors": [
+        "gray",
+        "gray",
+        "gray",
+        "yellow",
+        "yellow"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "shelf_order": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "title",
+    "author",
+    "shelf",
+    "summary"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

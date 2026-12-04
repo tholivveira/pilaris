@@ -9,7 +9,7 @@ export default function GlassHeader() {
         <PilarisMark />
         <div className="min-w-0 flex-1 leading-none">
           <p className="font-heading text-[17px] font-extrabold tracking-[-0.03em] text-ink">
-            Pilar<span className="text-brand">.</span>
+            Pilaris<span className="text-brand">.</span>
           </p>
           <p className="mt-1 text-[8.5px] font-bold uppercase tracking-[0.24em] text-ink-muted">Engenharia Civil</p>
         </div>

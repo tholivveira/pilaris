@@ -19,7 +19,7 @@ export const Route = createRootRoute({
         content:
           "Sua base, sua estrutura, sua carreira. Teoria, prática e laboratório de Engenharia Civil num só lugar.",
       },
-      { name: "theme-color", content: "#05080F" },
+      { name: "theme-color", content: "#000000" },
     ],
     // No icon link: the platform adds the app's logo when serving.
     links: [

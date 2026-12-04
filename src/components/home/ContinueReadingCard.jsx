@@ -11,11 +11,11 @@ export default function ContinueReadingCard({ book }) {
       <div
         className="relative flex h-[92px] w-[64px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] p-1.5 text-center"
         style={{
-          background: "linear-gradient(150deg, hsl(var(--brand)), hsl(var(--brand) / 0.55) 55%, hsl(var(--brand2) / 0.75))",
+          background: "linear-gradient(150deg, hsl(var(--brand)), hsl(var(--brand) / 0.86) 58%, hsl(var(--brand2) / 0.6))",
         }}
       >
-        <div aria-hidden="true" className="absolute inset-y-0 left-1.5 w-px bg-white/25" />
-        <p className="font-serif text-[9.5px] font-semibold leading-tight text-white">{book.title}</p>
+        <div aria-hidden="true" className="absolute inset-y-0 left-1.5 w-px bg-brand-ink/25" />
+        <p className="font-serif text-[9.5px] font-semibold leading-tight text-brand-ink">{book.title}</p>
       </div>
 
       <div className="min-w-0 flex-1 py-0.5">
