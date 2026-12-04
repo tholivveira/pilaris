@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { UserRound } from "lucide-react";
-import ComingSoon from "@/components/layout/ComingSoon";
+import IdentityCard from "@/components/perfil/IdentityCard";
+import AppearancePanel from "@/components/perfil/AppearancePanel";
 
 export const Route = createFileRoute("/_authed/perfil")({
   head: () => ({ meta: [{ title: "Perfil · Pilaris" }] }),
@@ -8,12 +8,12 @@ export const Route = createFileRoute("/_authed/perfil")({
 });
 
 function PerfilPage() {
+  const { user } = Route.useRouteContext();
+
   return (
-    <ComingSoon
-      phase="7"
-      icon={UserRound}
-      title="Seu progresso e aparência"
-      description="Nível, XP, sequência de estudo, metas semanais, conquistas e o controle completo de Aparência."
-    />
+    <div className="space-y-5">
+      <IdentityCard user={user} />
+      <AppearancePanel />
+    </div>
   );
 }

@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import PilarisMark from "@/components/brand/PilarisMark";
 import ThemeToggle from "@/components/theme/ThemeToggle";
-import { NAV_ITEMS, useActivePath } from "@/components/layout/GlassTabBar";
+import { NAV_ITEMS, isNavActive, useActivePath } from "@/components/layout/GlassTabBar";
 
 export default function SideNav() {
   const pathname = useActivePath();
@@ -22,7 +22,7 @@ export default function SideNav() {
 
         <nav aria-label="Navegação principal" className="mt-6 flex flex-col gap-1">
           {NAV_ITEMS.map((item) => {
-            const active = pathname === item.to;
+            const active = isNavActive(pathname, item.to);
             const Icon = item.icon;
             return (
               <Link

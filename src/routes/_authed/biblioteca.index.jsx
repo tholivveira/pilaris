@@ -5,7 +5,7 @@ import BookTile from "@/components/biblioteca/BookTile";
 import BookSearch from "@/components/biblioteca/BookSearch";
 import { listBooks } from "@/lib/server-fns";
 
-export const Route = createFileRoute("/_authed/biblioteca")({
+export const Route = createFileRoute("/_authed/biblioteca/")({
   validateSearch: (search) => ({ q: typeof search.q === "string" && search.q ? search.q : undefined }),
   loaderDeps: ({ search }) => ({ q: search.q }),
   loader: ({ deps }) => listBooks({ data: { q: deps.q } }),

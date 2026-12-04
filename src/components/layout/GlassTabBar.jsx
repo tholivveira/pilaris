@@ -14,6 +14,11 @@ export function useActivePath() {
   return useRouterState({ select: (state) => state.location.pathname });
 }
 
+/** Mantém a aba ativa também nas telas internas (ex.: /biblioteca/:id). */
+export function isNavActive(pathname, to) {
+  return pathname === to || (to !== "/" && pathname.startsWith(`${to}/`));
+}
+
 export default function GlassTabBar() {
   const pathname = useActivePath();
 
@@ -24,7 +29,7 @@ export default function GlassTabBar() {
     >
       <div className="glass flex items-center gap-0.5 rounded-full p-1.5">
         {NAV_ITEMS.map((item) => {
-          const active = pathname === item.to;
+          const active = isNavActive(pathname, item.to);
           const Icon = item.icon;
           return (
             <Link

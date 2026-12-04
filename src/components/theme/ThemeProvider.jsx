@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 const STORAGE_KEY = "pilaris:appearance";
-const DEFAULT_PREFERENCE = { theme: "dark", glass: true };
+const DEFAULT_PREFERENCE = { theme: "dark", glass: true, layout: "auto" };
 const THEMES = ["light", "dark", "auto"];
 
 const AppearanceContext = createContext(null);
@@ -22,6 +22,7 @@ function readStored() {
     return {
       theme: THEMES.includes(parsed?.theme) ? parsed.theme : DEFAULT_PREFERENCE.theme,
       glass: parsed?.glass !== false,
+      layout: parsed?.layout === "wide" ? "wide" : "auto",
     };
   } catch {
     return DEFAULT_PREFERENCE;
@@ -54,8 +55,9 @@ export function ThemeProvider({ children }) {
     const root = document.documentElement;
     root.classList.toggle("dark", resolvedTheme === "dark");
     root.dataset.glass = preference.glass ? "on" : "off";
+    root.dataset.layout = preference.layout;
     root.style.colorScheme = resolvedTheme;
-  }, [resolvedTheme, preference.glass]);
+  }, [resolvedTheme, preference.glass, preference.layout]);
 
   const update = useCallback((patch) => {
     setPreference((prev) => {
@@ -70,11 +72,13 @@ export function ThemeProvider({ children }) {
       theme: preference.theme,
       resolvedTheme,
       glass: preference.glass,
+      layout: preference.layout,
       setTheme: (theme) => update({ theme }),
       setGlass: (glass) => update({ glass }),
+      setLayout: (layout) => update({ layout }),
       toggleTheme: () => update({ theme: resolvedTheme === "dark" ? "light" : "dark" }),
     }),
-    [preference.theme, preference.glass, resolvedTheme, update],
+    [preference.theme, preference.glass, preference.layout, resolvedTheme, update],
   );
 
   return <AppearanceContext.Provider value={value}>{children}</AppearanceContext.Provider>;
