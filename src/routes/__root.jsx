@@ -3,6 +3,7 @@ import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
 import { NotFound } from "@/components/NotFound";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/AuthContext";
+import { ThemeProvider, useAppearance } from "@/components/theme/ThemeProvider";
 import { Base44Scripts } from "base44:document";
 import appCss from "@/index.css?url";
 
@@ -11,12 +12,23 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Base44 App" },
-      { name: "description", content: "A full-stack Base44 app built with TanStack Start." },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { title: "Pilaris — Plataforma de Engenharia Civil" },
+      {
+        name: "description",
+        content:
+          "Sua base, sua estrutura, sua carreira. Teoria, prática e laboratório de Engenharia Civil num só lugar.",
+      },
+      { name: "theme-color", content: "#05080F" },
     ],
     // No icon link: the platform adds the app's logo when serving.
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap",
+      },
       { rel: "stylesheet", href: appCss },
     ],
   }),
@@ -26,11 +38,18 @@ export const Route = createRootRoute({
   component: RootComponent,
 });
 
+function ThemedToaster() {
+  const { resolvedTheme } = useAppearance();
+  return <Toaster theme={resolvedTheme} position="top-center" />;
+}
+
 function RootComponent() {
   return (
     <AuthProvider>
-      <Outlet />
-      <Toaster />
+      <ThemeProvider>
+        <Outlet />
+        <ThemedToaster />
+      </ThemeProvider>
     </AuthProvider>
   );
 }
@@ -38,7 +57,7 @@ function RootComponent() {
 // The document. There is no index.html: the server renders <html> from here.
 function RootDocument({ children }) {
   return (
-    <html lang="en">
+    <html lang="pt-BR" className="dark">
       <head>
         <HeadContent />
       </head>

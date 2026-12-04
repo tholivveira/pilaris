@@ -10,7 +10,10 @@ export default {
   		borderRadius: {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
-  			sm: 'calc(var(--radius) - 4px)'
+  			sm: 'calc(var(--radius) - 4px)',
+  			glass: '24px',
+  			'glass-lg': '32px',
+  			'glass-sm': '18px'
   		},
   		colors: {
   			background: 'hsl(var(--background))',
@@ -46,6 +49,26 @@ export default {
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
+  			brand: {
+  				DEFAULT: 'hsl(var(--brand) / <alpha-value>)',
+  				ink: 'hsl(var(--brand-ink) / <alpha-value>)'
+  			},
+  			brand2: 'hsl(var(--brand2) / <alpha-value>)',
+  			ink: {
+  				DEFAULT: 'hsl(var(--ink) / <alpha-value>)',
+  				soft: 'hsl(var(--ink-soft) / <alpha-value>)',
+  				muted: 'hsl(var(--ink-muted) / <alpha-value>)'
+  			},
+  			surface: {
+  				DEFAULT: 'hsl(var(--surface) / <alpha-value>)',
+  				deep: 'hsl(var(--surface-deep) / <alpha-value>)',
+  				solid: 'hsl(var(--surface-solid) / <alpha-value>)'
+  			},
+  			glass: {
+  				DEFAULT: 'var(--glass-bg)',
+  				strong: 'var(--glass-bg-strong)',
+  				border: 'var(--glass-border)'
+  			},
   			chart: {
   				'1': 'hsl(var(--chart-1))',
   				'2': 'hsl(var(--chart-2))',
@@ -68,6 +91,7 @@ export default {
   			heading: ['var(--font-heading)'],
   			body: ['var(--font-body)'],
   			display: ['var(--font-display)'],
+  			serif: ['var(--font-serif)'],
   			mono: ['var(--font-mono)']
   		},
   		keyframes: {
