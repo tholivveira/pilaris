@@ -1,0 +1,61 @@
+{
+  "name": "Track",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "Fundamentos",
+        "Intermedi\u00e1rio",
+        "Avan\u00e7ado",
+        "Normas",
+        "Pr\u00e1tica"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red",
+        "blue",
+        "purple"
+      ]
+    },
+    "tagline": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "hours": {
+      "type": "number"
+    },
+    "order": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "title",
+    "level",
+    "description"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
