@@ -262,3 +262,80 @@ export const submitQuiz = createServerFn({ method: "POST" })
 
     return { score, correct_count, total, duration_sec: data.durationSec, results };
   });
+
+/* ---------------- Notificações ---------------- */
+
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+export const listNotifications = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44();
+    const [tracks, lessons, progress, quizzes, attempts] = await Promise.all([
+      base44.entities.Track.list("order", 50),
+      base44.entities.Lesson.list("order", 500),
+      base44.entities.LessonProgress.list("-updated_date", 500),
+      base44.entities.Quiz.list("order", 50),
+      base44.entities.QuizAttempt.list("-finished_at", 50),
+    ]);
+
+    const done = new Set(progress.filter((row) => row.status === "concluida").map((row) => row.lesson_id));
+    const started = new Set(progress.map((row) => row.track_id));
+    const items = [];
+
+    tracks.forEach((track) => {
+      if (!started.has(track.id)) return;
+      const own = lessons.filter((lesson) => lesson.track_id === track.id);
+      const remaining = own.filter((lesson) => !done.has(lesson.id));
+      if (!remaining.length) {
+        items.push({
+          id: `concluida-${track.id}`,
+          kind: "done",
+          title: "Trilha concluída",
+          detail: `${track.title} · revise a trilha ou refaça os exercícios`,
+          to: "/cursos/$trackId",
+          params: { trackId: track.id },
+        });
+        return;
+      }
+      items.push({
+        id: `aula-${track.id}`,
+        kind: "lesson",
+        title: `Continuar ${track.title}`,
+        detail: `${plural(remaining.length, "aula restante", "aulas restantes")} · próxima: ${remaining[0].title}`,
+        to: "/cursos/$trackId/$lessonId",
+        params: { trackId: track.id, lessonId: remaining[0].id },
+      });
+    });
+
+    const titles = new Map(quizzes.map((quiz) => [quiz.id, quiz.title]));
+    const tried = new Set(attempts.map((attempt) => attempt.quiz_id));
+    quizzes.forEach((quiz) => {
+      if (tried.has(quiz.id)) return;
+      items.push({
+        id: `simulado-${quiz.id}`,
+        kind: "quiz",
+        title: "Simulado pendente",
+        detail: `${quiz.title} · ${quiz.duration_min} min`,
+        to: "/cursos/simulados/$quizId",
+        params: { quizId: quiz.id },
+      });
+    });
+
+    const last = attempts[0];
+    if (last && titles.has(last.quiz_id)) {
+      items.push({
+        id: `resultado-${last.id}`,
+        kind: "result",
+        title: "Seu último simulado",
+        detail: `${last.score}% de acerto em ${titles.get(last.quiz_id)}`,
+        to: "/cursos/simulados/$quizId",
+        params: { quizId: last.quiz_id },
+      });
+    }
+
+    return {
+      items: items.slice(0, 8),
+      pending: items.filter((item) => item.kind !== "result").length,
+    };
+  });
