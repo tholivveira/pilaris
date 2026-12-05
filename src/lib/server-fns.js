@@ -76,9 +76,10 @@ export const getTrack = createServerFn({ method: "GET" })
     });
     if (!track) return null;
 
-    const [lessonsPage, progressPage] = await Promise.all([
+    const [lessonsPage, progressPage, exerciseCount] = await Promise.all([
       base44.entities.Lesson.filter({ track_id: track.id }, { sort: "order", limit: 200 }),
       base44.entities.LessonProgress.filter({ track_id: track.id }, { limit: 200 }),
+      base44.entities.Exercise.count({ track_id: track.id }),
     ]);
     const statuses = statusMap(progressPage.items);
     const lessons = lessonsPage.items.map((lesson) => ({
@@ -92,6 +93,7 @@ export const getTrack = createServerFn({ method: "GET" })
       lessons,
       completed_count: lessons.filter((lesson) => lesson.status === "concluida").length,
       next_lesson_id: next?.id ?? null,
+      exercise_count: exerciseCount,
     };
   });
 
@@ -149,4 +151,114 @@ export const setLessonStatus = createServerFn({ method: "POST" })
       ...patch,
     });
     return { status: patch.status };
+  });
+
+/* ---------------- Prática guiada ---------------- */
+
+export const listExercises = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .validator(z.object({ trackId: z.string().min(1) }))
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44();
+    const [track, page] = await Promise.all([
+      base44.entities.Track.get(data.trackId).catch((error) => {
+        if (error?.status === 404) return null;
+        throw error;
+      }),
+      base44.entities.Exercise.filter({ track_id: data.trackId }, { sort: "order", limit: 100 }),
+    ]);
+    if (!track) return null;
+    return { track, exercises: page.items };
+  });
+
+/* ---------------- Simulados cronometrados ---------------- */
+
+export const listQuizzes = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44();
+    const [quizzes, questions, attempts, tracks] = await Promise.all([
+      base44.entities.Quiz.list("order", 50),
+      base44.entities.QuizQuestion.list("order", 500),
+      base44.entities.QuizAttempt.list("-finished_at", 200),
+      base44.entities.Track.list("order", 50),
+    ]);
+    const trackNames = new Map(tracks.map((track) => [track.id, track.title]));
+
+    return quizzes.map((quiz) => {
+      const own = attempts.filter((attempt) => attempt.quiz_id === quiz.id);
+      return {
+        ...quiz,
+        track_title: quiz.track_id ? (trackNames.get(quiz.track_id) ?? null) : null,
+        question_count: questions.filter((question) => question.quiz_id === quiz.id).length,
+        attempts_count: own.length,
+        best_score: own.length ? Math.max(...own.map((attempt) => attempt.score)) : null,
+      };
+    });
+  });
+
+export const getQuiz = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .validator(z.object({ id: z.string().min(1) }))
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44();
+    const quiz = await base44.entities.Quiz.get(data.id).catch((error) => {
+      if (error?.status === 404) return null;
+      throw error;
+    });
+    if (!quiz) return null;
+
+    const page = await base44.entities.QuizQuestion.filter({ quiz_id: quiz.id }, { sort: "order", limit: 100 });
+    const questions = page.items.map(({ id, statement, option_a, option_b, option_c, option_d }) => ({
+      id,
+      statement,
+      option_a,
+      option_b,
+      option_c,
+      option_d,
+    }));
+
+    return { quiz, questions };
+  });
+
+export const submitQuiz = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      quizId: z.string().min(1),
+      answers: z.record(z.string(), z.string()),
+      durationSec: z.number().int().min(0).max(36000),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44();
+    const quiz = await base44.entities.Quiz.get(data.quizId);
+    const page = await base44.entities.QuizQuestion.filter({ quiz_id: quiz.id }, { sort: "order", limit: 100 });
+
+    const results = page.items.map((question) => {
+      const chosen = data.answers[question.id] ?? null;
+      return {
+        id: question.id,
+        statement: question.statement,
+        chosen,
+        correct: question.correct,
+        explanation: question.explanation ?? null,
+        ok: chosen === question.correct,
+      };
+    });
+
+    const total = results.length;
+    const correct_count = results.filter((item) => item.ok).length;
+    const score = total ? Math.round((correct_count / total) * 100) : 0;
+
+    await base44.entities.QuizAttempt.create({
+      quiz_id: quiz.id,
+      score,
+      correct_count,
+      total,
+      duration_sec: data.durationSec,
+      finished_at: new Date().toISOString(),
+    });
+
+    return { score, correct_count, total, duration_sec: data.durationSec, results };
   });

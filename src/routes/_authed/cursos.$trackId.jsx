@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, ListChecks, Play } from "lucide-react";
 import GlassCard from "@/components/glass/GlassCard";
 import Chip from "@/components/glass/Chip";
 import ProgressBar from "@/components/glass/ProgressBar";
@@ -31,7 +31,7 @@ function groupByModule(lessons) {
 }
 
 function TrackPage() {
-  const { track, lessons, completed_count, next_lesson_id } = Route.useLoaderData();
+  const { track, lessons, completed_count, next_lesson_id, exercise_count } = Route.useLoaderData();
   const total = lessons.length;
   const pct = total ? Math.round((completed_count / total) * 100) : 0;
   const resume = next_lesson_id ?? lessons[0]?.id ?? null;
@@ -76,6 +76,26 @@ function TrackPage() {
             {completed_count ? "Continuar de onde parei" : "Começar a trilha"}
           </Link>
         ) : null}
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          {exercise_count ? (
+            <Link
+              to="/cursos/$trackId/pratica"
+              params={{ trackId: track.id }}
+              className={cn(glassButton({ variant: "glass", size: "sm" }), "flex-1 sm:flex-none")}
+            >
+              <ListChecks className="h-4 w-4" strokeWidth={2} />
+              Praticar {exercise_count} exercícios
+            </Link>
+          ) : null}
+          <Link
+            to="/cursos/simulados"
+            className={cn(glassButton({ variant: "quiet", size: "sm" }), "flex-1 sm:flex-none")}
+          >
+            Simulados
+            <ArrowRight className="h-4 w-4" strokeWidth={2} />
+          </Link>
+        </div>
       </GlassCard>
 
       <TrackModules modules={modules} />

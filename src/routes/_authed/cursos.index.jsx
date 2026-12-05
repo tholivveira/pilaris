@@ -1,7 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 import GlassCard from "@/components/glass/GlassCard";
 import StatStrip from "@/components/glass/StatStrip";
 import TrackCard from "@/components/cursos/TrackCard";
+import { glassButton } from "@/components/glass/GlassButton";
+import { cn } from "@/lib/utils";
 import { listTracks } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/_authed/cursos/")({
@@ -48,6 +51,28 @@ function CursosPage() {
       ) : (
         <p className="py-10 text-center text-[13px] text-ink-muted">Nenhuma trilha publicada ainda.</p>
       )}
+
+      <GlassCard
+        radius="lg"
+        className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+      >
+        <div>
+          <p className="eyebrow">Simulados cronometrados</p>
+          <h2 className="mt-2 font-heading text-[17px] font-extrabold tracking-[-0.02em] text-ink">
+            Teste o que já estudou
+          </h2>
+          <p className="mt-1 max-w-[48ch] text-[12.5px] leading-relaxed text-ink-soft">
+            Múltipla escolha com tempo controlado, correção imediata e comentário em cada questão.
+          </p>
+        </div>
+        <Link
+          to="/cursos/simulados"
+          className={cn(glassButton({ variant: "glass", size: "md" }), "w-full shrink-0 sm:w-auto")}
+        >
+          Abrir simulados
+          <ArrowRight className="h-4 w-4" strokeWidth={2} />
+        </Link>
+      </GlassCard>
     </div>
   );
 }
