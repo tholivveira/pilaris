@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_authed/laboratorio/")({
       {
         name: "description",
         content:
-          "Calculadoras de engenharia civil: viga biapoiada, viga em balanço, seção transversal, pilar de concreto, conversor de unidades e formulário.",
+          "Calculadoras de engenharia civil: viga biapoiada, viga em balanço, seção transversal, pilar de concreto, conversor de unidades, formulário e elementos 3D.",
       },
     ],
   }),
@@ -48,6 +48,12 @@ const CALCULATORS = [
     icon: ArrowLeftRight,
   },
   {
+    to: "/laboratorio/elementos",
+    title: "Elementos 3D",
+    hint: "Pilar, viga e laje em escala real",
+    icon: Box,
+  },
+  {
     to: "/laboratorio/formulario",
     title: "Formulário",
     hint: "Fórmulas de vigas, tensões e NBR",
@@ -57,7 +63,6 @@ const CALCULATORS = [
 
 const ROADMAP = [
   { title: "Simulações de carregamento", hint: "Comportamento da estrutura", icon: Activity },
-  { title: "Elementos 3D", hint: "Pilar, viga e laje", icon: Box },
   { title: "Editor de estruturas", hint: "Planta, modelo e cálculo", icon: PenTool },
 ];
 
