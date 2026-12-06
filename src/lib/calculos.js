@@ -63,6 +63,74 @@ export function beamDeflectionMm({ L, type, q, P, a, b, h, E }) {
   return delta === null ? null : delta * 1000;
 }
 
+/* ---------------- Viga em balanço ---------------- */
+
+export const CANTILEVER_TYPES = [
+  { id: "distribuida", label: "Distribuída" },
+  { id: "ponta", label: "Na ponta" },
+];
+
+export function solveCantilever({ L, type, q, P }) {
+  if (!(L > 0)) return null;
+
+  if (type === "distribuida") {
+    if (!(q > 0)) return null;
+    return { reaction: q * L, Mmax: (q * L * L) / 2, Vmax: q * L };
+  }
+
+  if (!(P > 0)) return null;
+  return { reaction: P, Mmax: P * L, Vmax: P };
+}
+
+/** Flecha na ponta livre, em mm. Seção retangular (b, h em cm), E em GPa. */
+export function cantileverDeflectionMm({ L, type, q, P, b, h, E }) {
+  const inertia = ((b * h ** 3) / 12) * 1e-8;
+  const modulus = E * 1e9;
+  if (!(L > 0) || !(inertia > 0) || !(modulus > 0)) return null;
+
+  let delta = null;
+  if (type === "distribuida" && q > 0) {
+    delta = ((q * 1000) * L ** 4) / (8 * modulus * inertia);
+  } else if (P > 0) {
+    delta = ((P * 1000) * L ** 3) / (3 * modulus * inertia);
+  }
+
+  return delta === null ? null : delta * 1000;
+}
+
+/* ---------------- Pilar de concreto (NBR 6118, simplificado) ---------------- */
+
+export const COLUMN_GAMMAS = { gammaF: 1.4, gammaC: 1.4, gammaS: 1.15 };
+
+export function solveColumn({ Nk, fck, fyk, b, h }) {
+  if (!(Nk > 0) || !(fck > 0) || !(fyk > 0) || !(b > 0) || !(h > 0)) return null;
+
+  const { gammaF, gammaC, gammaS } = COLUMN_GAMMAS;
+  const area = b * h;
+  const Nd = gammaF * Nk;
+  const fcd = fck / gammaC;
+  const fyd = fyk / gammaS;
+  const concrete = (0.85 * fcd * area) / 10;
+  const needed = ((Nd - concrete) * 10) / fyd;
+  const minSteel = Math.max(0.004 * area, (0.15 * Nd * 10) / fyd);
+  const adopted = Math.max(needed, minSteel);
+
+  return {
+    area,
+    Nd,
+    fcd,
+    fyd,
+    concrete,
+    needed: Math.max(needed, 0),
+    minSteel,
+    adopted,
+    ratio: (adopted / area) * 100,
+    concreteAlone: needed <= 0,
+    tooThin: Math.min(b, h) < 19,
+    overMax: adopted > 0.08 * area,
+  };
+}
+
 /* ---------------- Propriedades de seção (cm) ---------------- */
 
 export const SECTION_SHAPES = [

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Activity, ArrowLeftRight, Box, PenTool, Ruler, Sigma, Square } from "lucide-react";
+import { Activity, ArrowLeftRight, Box, Building2, MoveRight, PenTool, Ruler, Sigma, Square } from "lucide-react";
 import GlassCard from "@/components/glass/GlassCard";
 
 export const Route = createFileRoute("/_authed/laboratorio/")({
@@ -8,7 +8,8 @@ export const Route = createFileRoute("/_authed/laboratorio/")({
       { title: "Laboratório · Pilaris" },
       {
         name: "description",
-        content: "Calculadoras de engenharia civil: viga biapoiada, seção transversal e conversor de unidades.",
+        content:
+          "Calculadoras de engenharia civil: viga biapoiada, viga em balanço, seção transversal, pilar de concreto, conversor de unidades e formulário.",
       },
     ],
   }),
@@ -23,10 +24,22 @@ const CALCULATORS = [
     icon: Ruler,
   },
   {
+    to: "/laboratorio/balanco",
+    title: "Viga em balanço",
+    hint: "Momento no engaste e flecha na ponta",
+    icon: MoveRight,
+  },
+  {
     to: "/laboratorio/secao",
     title: "Seção transversal",
     hint: "Área, inércia, módulo e raio de giração",
     icon: Square,
+  },
+  {
+    to: "/laboratorio/pilar",
+    title: "Pilar de concreto",
+    hint: "Armadura sob compressão centrada",
+    icon: Building2,
   },
   {
     to: "/laboratorio/conversor",
@@ -34,10 +47,15 @@ const CALCULATORS = [
     hint: "Força, tensão, momento, carga e mais",
     icon: ArrowLeftRight,
   },
+  {
+    to: "/laboratorio/formulario",
+    title: "Formulário",
+    hint: "Fórmulas de vigas, tensões e NBR",
+    icon: Sigma,
+  },
 ];
 
 const ROADMAP = [
-  { title: "Formulário de fórmulas", hint: "Consulta rápida por tema", icon: Sigma },
   { title: "Simulações de carregamento", hint: "Comportamento da estrutura", icon: Activity },
   { title: "Elementos 3D", hint: "Pilar, viga e laje", icon: Box },
   { title: "Editor de estruturas", hint: "Planta, modelo e cálculo", icon: PenTool },
