@@ -10,6 +10,7 @@ export const ELEMENTS_3D = [
       { key: "h", label: "Profundidade h", unit: "cm", initial: "30" },
       { key: "L", label: "Altura", unit: "m", initial: "3" },
     ],
+    load: { key: "Nk", label: "Carga N", unit: "kN", initial: "500", hint: "Compressão centrada" },
   },
   {
     id: "viga",
@@ -19,6 +20,7 @@ export const ELEMENTS_3D = [
       { key: "h", label: "Altura h", unit: "cm", initial: "50" },
       { key: "L", label: "Vão", unit: "m", initial: "6" },
     ],
+    load: { key: "q", label: "Carga q", unit: "kN/m", initial: "20", hint: "Distribuída no vão" },
   },
   {
     id: "laje",
@@ -28,12 +30,14 @@ export const ELEMENTS_3D = [
       { key: "ly", label: "Vão Ly", unit: "m", initial: "5" },
       { key: "h", label: "Espessura", unit: "cm", initial: "12" },
     ],
+    load: { key: "q", label: "Sobrecarga q", unit: "kN/m²", initial: "3", hint: "Carga por m²" },
   },
 ];
 
 export function defaultsFor(id) {
   const spec = ELEMENTS_3D.find((item) => item.id === id) ?? ELEMENTS_3D[0];
-  return Object.fromEntries(spec.fields.map((field) => [field.key, field.initial]));
+  const base = Object.fromEntries(spec.fields.map((field) => [field.key, field.initial]));
+  return { ...base, [spec.load.key]: spec.load.initial };
 }
 
 /** Dimensões em metros: x = largura, y = altura, z = profundidade. */
@@ -47,7 +51,38 @@ export function sizeOf(id, values) {
   return { x: safe(values.b / 100, 0.2), y: safe(values.L, 3), z: safe(values.h / 100, 0.3) };
 }
 
-export function metricsOf(size) {
+/**
+ * Resultados do elemento. Carga em kN, kN/m ou kN/m² conforme o tipo.
+ * σ em MPa; momentos em kN·m.
+ */
+export function resultsOf(id, size, load) {
   const volume = size.x * size.y * size.z;
-  return { volume, weight: volume * 25 };
+  const weight = volume * 25;
+
+  if (id === "viga") {
+    const L = size.z;
+    const moment = (load * L * L) / 8;
+    const modulus = ((size.x * 100) * (size.y * 100) ** 2) / 6;
+    return {
+      volume,
+      weight,
+      moment,
+      shear: (load * L) / 2,
+      stress: modulus > 0 ? (moment * 1000) / modulus : 0,
+    };
+  }
+
+  if (id === "laje") {
+    const area = size.x * size.z;
+    return {
+      volume,
+      weight,
+      area,
+      total: load * area + weight,
+      perArea: area > 0 ? load + weight / area : 0,
+    };
+  }
+
+  const area = size.x * size.z;
+  return { volume, weight, stress: area > 0 ? load / (area * 1000) : 0 };
 }

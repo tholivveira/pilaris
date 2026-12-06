@@ -12,7 +12,13 @@ export default function ElementViewer({ size, dark = true, resetKey = 0 }) {
     const host = hostRef.current;
     if (!host) return undefined;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch (error) {
+      // Sem WebGL a página continua funcionando, apenas sem o modelo 3D.
+      return undefined;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearAlpha(0);
 

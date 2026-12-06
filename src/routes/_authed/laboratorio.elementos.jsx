@@ -10,7 +10,7 @@ import ResultGrid from "@/components/laboratorio/ResultGrid";
 import Notice from "@/components/laboratorio/Notice";
 import ElementViewer from "@/components/laboratorio/ElementViewer";
 import { useAppearance } from "@/components/theme/ThemeProvider";
-import { ELEMENTS_3D, defaultsFor, metricsOf, sizeOf } from "@/lib/elements3d";
+import { ELEMENTS_3D, defaultsFor, resultsOf, sizeOf } from "@/lib/elements3d";
 import { fmt, parseNum } from "@/lib/calculos";
 
 export const Route = createFileRoute("/_authed/laboratorio/elementos")({
@@ -19,6 +19,30 @@ export const Route = createFileRoute("/_authed/laboratorio/elementos")({
 });
 
 const KIND_OPTIONS = ELEMENTS_3D.map(({ id, label }) => ({ id, label }));
+
+function buildItems(kind, results) {
+  const items = [
+    { label: "Volume", value: fmt(results.volume, 3), unit: "m³" },
+    { label: "Peso próprio", value: fmt(results.weight, 1), unit: "kN" },
+  ];
+
+  if (kind === "viga") {
+    items.push(
+      { label: "Momento máx.", value: fmt(results.moment, 1), unit: "kN·m" },
+      { label: "Cortante máx.", value: fmt(results.shear, 1), unit: "kN" },
+      { label: "Tensão σ", value: fmt(results.stress, 2), unit: "MPa" },
+    );
+  } else if (kind === "laje") {
+    items.push(
+      { label: "Carga total", value: fmt(results.total, 1), unit: "kN" },
+      { label: "Carga por m²", value: fmt(results.perArea, 2), unit: "kN/m²" },
+    );
+  } else {
+    items.push({ label: "Tensão σ", value: fmt(results.stress, 2), unit: "MPa" });
+  }
+
+  return items;
+}
 
 function ElementosPage() {
   const { resolvedTheme } = useAppearance();
@@ -36,7 +60,8 @@ function ElementosPage() {
     return sizeOf(kind, parsed);
   }, [spec, kind, values]);
 
-  const metrics = metricsOf(size);
+  const results = useMemo(() => resultsOf(kind, size, parseNum(values[spec.load.key])), [kind, size, spec, values]);
+  const items = buildItems(kind, results);
 
   const changeKind = (next) => {
     setKind(next);
@@ -49,7 +74,7 @@ function ElementosPage() {
   return (
     <CalcPage
       title="Elementos 3D"
-      description="Gire o elemento para ler a geometria em escala real, com volume e peso próprio do concreto armado."
+      description="Ajuste dimensões e carga, gire o modelo e leia o resultado do elemento em escala real."
     >
       <GlassCard radius="lg" className="overflow-hidden">
         <div className="relative">
@@ -75,6 +100,17 @@ function ElementosPage() {
 
       <GlassCard radius="lg" className="space-y-4 p-5">
         <Segmented options={KIND_OPTIONS} value={kind} onChange={changeKind} />
+
+        <div className="sm:max-w-[240px]">
+          <NumberField
+            label={spec.load.label}
+            unit={spec.load.unit}
+            value={values[spec.load.key] ?? ""}
+            onChange={(next) => update(spec.load.key, next)}
+            hint={spec.load.hint}
+          />
+        </div>
+
         <div className="grid grid-cols-3 gap-2.5">
           {spec.fields.map((field) => (
             <NumberField
@@ -89,22 +125,21 @@ function ElementosPage() {
       </GlassCard>
 
       <GlassCard radius="lg" className="p-5">
-        <h2 className="font-heading text-[15px] font-extrabold tracking-[-0.01em] text-ink">Geometria</h2>
+        <h2 className="font-heading text-[15px] font-extrabold tracking-[-0.01em] text-ink">Resultados</h2>
         <div className="mt-3">
-          <ResultGrid
-            items={[
-              { label: "Volume", value: fmt(metrics.volume, 3), unit: "m³" },
-              { label: "Peso próprio", value: fmt(metrics.weight, 1), unit: "kN" },
-            ]}
-          />
+          <ResultGrid items={items} />
         </div>
         <p className="num mt-3 text-[11.5px] text-ink-muted">
           {fmt(size.x, 2)} × {fmt(size.y, 2)} × {fmt(size.z, 2)} m · γ = 25 kN/m³
         </p>
         <div className="mt-3">
           <Notice>
-            Arraste para girar e use a roda (ou o gesto de pinça) para aproximar. Modelo geométrico sem armadura,
-            fôrmas ou detalhamento.
+            {kind === "viga"
+              ? "Momento e cortante de viga biapoiada com carga distribuída em todo o vão; σ = M/W na fibra mais solicitada."
+              : kind === "laje"
+                ? "Carga total = sobrecarga por m² somada ao peso próprio da laje."
+                : "σ = N/A em compressão centrada, sem excentricidade nem flambagem."}{" "}
+            Arraste o modelo para girar e use a roda para aproximar.
           </Notice>
         </div>
       </GlassCard>
