@@ -3,8 +3,8 @@ import { BookOpen, Box, Compass, Ruler } from "lucide-react";
 import GlassCard from "@/components/glass/GlassCard";
 
 const SHORTCUTS = [
-  { to: "/laboratorio", label: "Estruturas", hint: "Planta e cálculo", icon: Ruler },
-  { to: "/laboratorio", label: "Elementos 3D", hint: "Pilar, viga, laje", icon: Box },
+  { to: "/laboratorio/viga", label: "Viga biapoiada", hint: "Reações e momento", icon: Ruler },
+  { to: "/laboratorio/secao", label: "Seção transversal", hint: "Área e inércia", icon: Box },
   { to: "/biblioteca", label: "Biblioteca", hint: "Livros e normas", icon: BookOpen },
   { to: "/carreira", label: "Carreira", hint: "Estágio e CREA", icon: Compass },
 ];

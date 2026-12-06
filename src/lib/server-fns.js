@@ -336,6 +336,91 @@ export const listNotifications = createServerFn({ method: "GET" })
 
     return {
       items: items.slice(0, 8),
-      pending: items.filter((item) => item.kind !== "result").length,
+      pending: items.filter((item) => item.kind === "lesson" || item.kind === "quiz").length,
+    };
+  });
+
+/* ---------------- Painel (Início) ---------------- */
+
+export const getDashboard = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44();
+    const [tracks, lessons, progress, quizzes, attempts, books] = await Promise.all([
+      base44.entities.Track.list("order", 50),
+      base44.entities.Lesson.list("order", 500),
+      base44.entities.LessonProgress.list("-updated_date", 500),
+      base44.entities.Quiz.list("order", 50),
+      base44.entities.QuizAttempt.list("-finished_at", 100),
+      base44.entities.Book.list("shelf_order", 50),
+    ]);
+
+    const statusById = new Map(progress.map((row) => [row.lesson_id, row.status]));
+    const done = (lessonId) => statusById.get(lessonId) === "concluida";
+    const lessonById = new Map(lessons.map((lesson) => [lesson.id, lesson]));
+
+    const activity = [];
+    progress.forEach((row) => {
+      if (row.status !== "concluida") return;
+      const at = row.completed_at || row.updated_date;
+      if (!at) return;
+      activity.push({ at, minutes: lessonById.get(row.lesson_id)?.duration_min ?? 0 });
+    });
+    attempts.forEach((attempt) => {
+      if (!attempt.finished_at) return;
+      activity.push({ at: attempt.finished_at, minutes: Math.round((attempt.duration_sec || 0) / 60) });
+    });
+
+    const courses = tracks.map((track) => {
+      const own = lessons.filter((lesson) => lesson.track_id === track.id);
+      const completed = own.filter((lesson) => done(lesson.id)).length;
+      const next = own.find((lesson) => !done(lesson.id)) ?? null;
+      const last = progress
+        .filter((row) => row.track_id === track.id)
+        .map((row) => row.updated_date)
+        .sort()
+        .pop();
+
+      return {
+        id: track.id,
+        title: track.title,
+        level: track.level,
+        total: own.length,
+        completed,
+        progress: own.length ? Math.round((completed / own.length) * 100) : 0,
+        next: next ? { id: next.id, title: next.title, duration_min: next.duration_min ?? null } : null,
+        last_activity: last ?? null,
+      };
+    });
+
+    const running = courses
+      .filter((course) => course.completed > 0 && course.progress < 100)
+      .sort((a, b) => String(b.last_activity).localeCompare(String(a.last_activity)));
+    const active = running[0] ?? courses.find((course) => course.progress < 100) ?? null;
+
+    const scores = attempts.map((attempt) => attempt.score).filter((score) => typeof score === "number");
+    const book = books[0] ?? null;
+
+    return {
+      totals: {
+        lessons_done: progress.filter((row) => row.status === "concluida").length,
+        lessons_total: lessons.length,
+        avg_score: scores.length ? Math.round(scores.reduce((total, score) => total + score, 0) / scores.length) : null,
+        best_score: scores.length ? Math.max(...scores) : null,
+        attempts: attempts.length,
+        quizzes_pending: quizzes.filter((quiz) => !attempts.some((attempt) => attempt.quiz_id === quiz.id)).length,
+      },
+      active,
+      activity: activity.slice(0, 60),
+      reading: book
+        ? {
+            id: book.id,
+            title: book.title,
+            author: book.author,
+            shelf: book.shelf,
+            level: book.level ?? null,
+            cover_style: book.cover_style ?? "noir",
+          }
+        : null,
     };
   });

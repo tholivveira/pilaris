@@ -6,7 +6,7 @@ import TrellisArt from "@/components/brand/TrellisArt";
 import { glassButton } from "@/components/glass/GlassButton";
 import { cn } from "@/lib/utils";
 
-export default function HomeHero() {
+export default function HomeHero({ continueTo = "/cursos", continueParams }) {
   return (
     <GlassCard radius="lg" className="relative overflow-hidden p-6 sm:p-8">
       <div
@@ -34,7 +34,11 @@ export default function HomeHero() {
         </p>
 
         <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-          <Link to="/cursos" className={cn(glassButton({ size: "lg" }), "w-full sm:w-auto")}>
+          <Link
+            to={continueTo}
+            params={continueParams}
+            className={cn(glassButton({ size: "lg" }), "w-full sm:w-auto")}
+          >
             <Play className="h-4 w-4" strokeWidth={2.2} />
             Continuar estudando
           </Link>

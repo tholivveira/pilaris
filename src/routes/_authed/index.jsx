@@ -4,12 +4,14 @@ import StatStrip from "@/components/glass/StatStrip";
 import SectionHeader from "@/components/glass/SectionHeader";
 import HomeHero from "@/components/home/HomeHero";
 import ActiveCourseCard from "@/components/home/ActiveCourseCard";
-import ContinueReadingCard from "@/components/home/ContinueReadingCard";
+import ShelfPickCard from "@/components/home/ShelfPickCard";
 import DailyGoalCard from "@/components/home/DailyGoalCard";
 import ShortcutGrid from "@/components/home/ShortcutGrid";
-import { activeCourse, currentReading, dailyGoal, studyStats } from "@/components/home/homeSampleData";
+import { getDashboard } from "@/lib/server-fns";
+import { DAILY_GOAL_MIN, buildStats, dayKey, minutesOn, streakDays } from "@/lib/study-metrics";
 
 export const Route = createFileRoute("/_authed/")({
+  loader: () => getDashboard(),
   head: () => ({
     meta: [
       { title: "Início · Pilaris" },
@@ -20,30 +22,41 @@ export const Route = createFileRoute("/_authed/")({
 });
 
 function InicioPage() {
+  const { totals, active, activity, reading } = Route.useLoaderData();
+  const streak = streakDays(activity);
+  const minutes = minutesOn(activity, dayKey(new Date()));
+  const stats = buildStats(totals, streak);
+
+  const nextLesson = active?.next ?? null;
+  const continueTo = nextLesson ? "/cursos/$trackId/$lessonId" : "/cursos";
+  const continueParams = nextLesson ? { trackId: active.id, lessonId: nextLesson.id } : undefined;
+
   return (
     <div className="space-y-6 pb-2">
       <div className="rise">
-        <HomeHero />
+        <HomeHero continueTo={continueTo} continueParams={continueParams} />
       </div>
 
       <GlassCard radius="md" className="rise px-2 py-4" style={{ animationDelay: "60ms" }}>
-        <StatStrip stats={studyStats} />
+        <StatStrip stats={stats} />
       </GlassCard>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-5">
         <section className="rise" style={{ animationDelay: "110ms" }}>
-          <SectionHeader title="Em andamento" to="/cursos" />
-          <ActiveCourseCard course={activeCourse} />
+          <SectionHeader title={active?.progress ? "Em andamento" : "Próxima trilha"} to="/cursos" />
+          <ActiveCourseCard course={active} />
         </section>
 
         <div className="space-y-6">
-          <section className="rise" style={{ animationDelay: "150ms" }}>
-            <SectionHeader title="Continue lendo" to="/biblioteca" />
-            <ContinueReadingCard book={currentReading} />
-          </section>
+          {reading ? (
+            <section className="rise" style={{ animationDelay: "150ms" }}>
+              <SectionHeader title="Da sua estante" to="/biblioteca" />
+              <ShelfPickCard book={reading} />
+            </section>
+          ) : null}
 
           <section className="rise" style={{ animationDelay: "190ms" }}>
-            <DailyGoalCard goal={dailyGoal} />
+            <DailyGoalCard goal={{ minutes, goal: DAILY_GOAL_MIN, streakDays: streak }} />
           </section>
         </div>
       </div>
