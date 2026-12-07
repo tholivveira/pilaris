@@ -424,3 +424,77 @@ export const getDashboard = createServerFn({ method: "GET" })
         : null,
     };
   });
+
+/* ---------------- Estatísticas do perfil ---------------- */
+
+export const getStudyStats = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44();
+    const [tracks, lessons, progress, quizzes, attempts] = await Promise.all([
+      base44.entities.Track.list("order", 50),
+      base44.entities.Lesson.list("order", 500),
+      base44.entities.LessonProgress.list("-updated_date", 500),
+      base44.entities.Quiz.list("order", 50),
+      base44.entities.QuizAttempt.list("-finished_at", 200),
+    ]);
+
+    const lessonById = new Map(lessons.map((lesson) => [lesson.id, lesson]));
+    const quizById = new Map(quizzes.map((quiz) => [quiz.id, quiz]));
+    const completed = progress.filter((row) => row.status === "concluida");
+
+    // Pontos de atividade: aula concluída ou simulado finalizado.
+    const activity = [];
+    completed.forEach((row) => {
+      const lesson = lessonById.get(row.lesson_id);
+      if (!lesson) return;
+      activity.push({
+        at: row.completed_at || row.updated_date,
+        minutes: lesson.duration_min || 0,
+        track_id: lesson.track_id,
+      });
+    });
+    attempts.forEach((attempt) => {
+      if (!attempt.finished_at) return;
+      activity.push({
+        at: attempt.finished_at,
+        minutes: Math.round((attempt.duration_sec || 0) / 60),
+        track_id: quizById.get(attempt.quiz_id)?.track_id ?? null,
+      });
+    });
+
+    const trackRows = tracks.map((track) => {
+      const own = lessons.filter((lesson) => lesson.track_id === track.id);
+      const doneIds = new Set(
+        completed.filter((row) => row.track_id === track.id).map((row) => row.lesson_id),
+      );
+      const doneCount = own.filter((lesson) => doneIds.has(lesson.id)).length;
+      const minutes = activity
+        .filter((item) => item.track_id === track.id)
+        .reduce((total, item) => total + (item.minutes || 0), 0);
+
+      return {
+        id: track.id,
+        title: track.title,
+        level: track.level,
+        total: own.length,
+        completed: doneCount,
+        progress: own.length ? Math.round((doneCount / own.length) * 100) : 0,
+        minutes,
+      };
+    });
+
+    const scores = attempts.map((attempt) => attempt.score).filter((score) => typeof score === "number");
+
+    return {
+      tracks: trackRows.sort((a, b) => b.progress - a.progress),
+      activity,
+      totals: {
+        minutes: activity.reduce((total, item) => total + (item.minutes || 0), 0),
+        lessons_done: completed.length,
+        lessons_total: lessons.length,
+        attempts: attempts.length,
+        avg_score: scores.length ? Math.round(scores.reduce((total, score) => total + score, 0) / scores.length) : null,
+      },
+    };
+  });

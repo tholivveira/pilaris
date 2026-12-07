@@ -42,3 +42,33 @@ export function buildStats(totals, streak) {
     { value: streak ? `${streak}d` : "—", label: "Sequência" },
   ];
 }
+
+const WEEKDAY_SHORT = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+
+// Série diária dos últimos N dias, no fuso do aluno.
+export function dailySeries(activity, days = 14) {
+  const today = new Date();
+  const series = [];
+
+  for (let offset = days - 1; offset >= 0; offset -= 1) {
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+    const key = dayKey(date);
+    series.push({
+      key,
+      label: WEEKDAY_SHORT[date.getDay()],
+      full: `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`,
+      minutes: minutesOn(activity, key),
+    });
+  }
+
+  return series;
+}
+
+export function formatMinutes(value) {
+  const total = Math.max(0, Math.round(value || 0));
+  if (total < 60) return `${total} min`;
+
+  const hours = Math.floor(total / 60);
+  const rest = total % 60;
+  return rest ? `${hours} h ${rest} min` : `${hours} h`;
+}
