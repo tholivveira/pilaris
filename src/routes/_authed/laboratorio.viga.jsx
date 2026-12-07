@@ -6,6 +6,7 @@ import NumberField from "@/components/laboratorio/NumberField";
 import Segmented from "@/components/laboratorio/Segmented";
 import ResultGrid from "@/components/laboratorio/ResultGrid";
 import BeamDiagram from "@/components/laboratorio/BeamDiagram";
+import ReportButton from "@/components/laboratorio/ReportButton";
 import { BEAM_TYPES, beamDeflectionMm, fmt, parseNum, solveBeam } from "@/lib/calculos";
 
 export const Route = createFileRoute("/_authed/laboratorio/viga")({
@@ -49,6 +50,43 @@ function VigaPage() {
       ]
     : [];
 
+  const blocks = result
+    ? [
+        {
+          heading: "Modelo",
+          rows: [
+            [
+              "Tipo de carga",
+              type === "distribuida" ? "Distribuída" : type === "centro" ? "Pontual no meio" : "Pontual em a",
+            ],
+            ["Vão L", `${fmt(L, 2)} m`],
+            [
+              type === "distribuida" ? "Carga q" : "Carga P",
+              type === "distribuida" ? `${fmt(load, 2)} kN/m` : `${fmt(P, 2)} kN`,
+            ],
+            ...(type === "pontual" ? [["Posição a", `${fmt(a, 2)} m`]] : []),
+            ["Seção", `${fmt(b, 0)} × ${fmt(h, 0)} cm`],
+            ["Módulo E", `${fmt(E, 0)} GPa`],
+          ],
+        },
+        {
+          heading: "Resultados",
+          rows: [
+            ["Reação Ra", `${fmt(result.Ra, 2)} kN`],
+            ["Reação Rb", `${fmt(result.Rb, 2)} kN`],
+            ["Cortante máximo", `${fmt(result.Vmax, 2)} kN`],
+            ["Momento máximo", `${fmt(result.Mmax, 2)} kN·m`],
+            ["Flecha máxima", deflection === null ? "—" : `${fmt(deflection, 2)} mm`],
+            ...(ratio ? [["Relação flecha", `L/${fmt(ratio, 0)}`]] : []),
+          ],
+        },
+        {
+          heading: "Hipóteses",
+          text: "Vínculos ideais, carga estática e seção constante. Flecha pela teoria de Euler-Bernoulli com inércia bruta da seção retangular.",
+        },
+      ]
+    : [];
+
   return (
     <CalcPage
       title="Viga biapoiada"
@@ -86,9 +124,19 @@ function VigaPage() {
           </p>
         )}
         {result ? (
-          <p className="mt-3 text-[11px] leading-snug text-ink-muted">
-            Vínculos ideais, carga estática e seção constante. Não substitui a verificação normativa.
-          </p>
+          <>
+            <p className="mt-3 text-[11px] leading-snug text-ink-muted">
+              Vínculos ideais, carga estática e seção constante. Não substitui a verificação normativa.
+            </p>
+            <div className="mt-4">
+              <ReportButton
+                title="Viga biapoiada"
+                subtitle="Reações, esforços e flecha"
+                blocks={blocks}
+                filename="pilaris-viga"
+              />
+            </div>
+          </>
         ) : null}
       </GlassCard>
 

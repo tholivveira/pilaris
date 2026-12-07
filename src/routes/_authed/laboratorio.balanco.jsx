@@ -6,6 +6,7 @@ import NumberField from "@/components/laboratorio/NumberField";
 import Segmented from "@/components/laboratorio/Segmented";
 import ResultGrid from "@/components/laboratorio/ResultGrid";
 import CantileverDiagram from "@/components/laboratorio/CantileverDiagram";
+import ReportButton from "@/components/laboratorio/ReportButton";
 import { CANTILEVER_TYPES, cantileverDeflectionMm, fmt, parseNum, solveCantilever } from "@/lib/calculos";
 
 export const Route = createFileRoute("/_authed/laboratorio/balanco")({
@@ -45,6 +46,38 @@ function BalancoPage() {
       ]
     : [];
 
+  const blocks = result
+    ? [
+        {
+          heading: "Modelo",
+          rows: [
+            ["Tipo de carga", type === "distribuida" ? "Distribuída" : "Pontual na ponta"],
+            ["Balanço L", `${fmt(L, 2)} m`],
+            [
+              type === "distribuida" ? "Carga q" : "Carga P",
+              type === "distribuida" ? `${fmt(load, 2)} kN/m` : `${fmt(P, 2)} kN`,
+            ],
+            ["Seção", `${fmt(b, 0)} × ${fmt(h, 0)} cm`],
+            ["Módulo E", `${fmt(E, 0)} GPa`],
+          ],
+        },
+        {
+          heading: "Resultados",
+          rows: [
+            ["Reação vertical", `${fmt(result.reaction, 2)} kN`],
+            ["Momento no engaste", `${fmt(result.Mmax, 2)} kN·m`],
+            ["Cortante máximo", `${fmt(result.Vmax, 2)} kN`],
+            ["Flecha na ponta", deflection === null ? "—" : `${fmt(deflection, 2)} mm`],
+            ...(ratio ? [["Relação flecha", `L/${fmt(ratio, 0)}`]] : []),
+          ],
+        },
+        {
+          heading: "Hipóteses",
+          text: "Engaste perfeito, carga estática e seção constante. Flecha pela teoria de Euler-Bernoulli com inércia bruta da seção retangular.",
+        },
+      ]
+    : [];
+
   return (
     <CalcPage
       title="Viga em balanço"
@@ -72,7 +105,17 @@ function BalancoPage() {
           <CantileverDiagram L={L} type={type} />
         </div>
         {result ? (
-          <ResultGrid items={items} />
+          <>
+            <ResultGrid items={items} />
+            <div className="mt-4">
+              <ReportButton
+                title="Viga em balanço"
+                subtitle="Reação, momento no engaste e flecha"
+                blocks={blocks}
+                filename="pilaris-balanco"
+              />
+            </div>
+          </>
         ) : (
           <p className="text-[12.5px] text-ink-muted">Informe o balanço e a carga para ver os esforços.</p>
         )}

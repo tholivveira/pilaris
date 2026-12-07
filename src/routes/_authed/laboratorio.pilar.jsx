@@ -5,6 +5,7 @@ import CalcPage from "@/components/laboratorio/CalcPage";
 import NumberField from "@/components/laboratorio/NumberField";
 import ResultGrid from "@/components/laboratorio/ResultGrid";
 import Notice from "@/components/laboratorio/Notice";
+import ReportButton from "@/components/laboratorio/ReportButton";
 import { fmt, parseNum, solveColumn } from "@/lib/calculos";
 
 export const Route = createFileRoute("/_authed/laboratorio/pilar")({
@@ -42,6 +43,36 @@ function PilarPage() {
         { label: "Taxa de armadura", value: fmt(column.ratio), unit: "%" },
         { label: "fcd", value: fmt(column.fcd, 2), unit: "MPa" },
         { label: "fyd", value: fmt(column.fyd, 1), unit: "MPa" },
+      ]
+    : [];
+
+  const blocks = column
+    ? [
+        {
+          heading: "Entradas",
+          rows: [
+            ["Carga Nk", `${fmt(parseNum(load), 1)} kN`],
+            ["fck", `${fmt(parseNum(fck), 1)} MPa`],
+            ["fyk", `${fmt(parseNum(fyk), 0)} MPa`],
+            ["Seção", `${fmt(parseNum(base), 0)} × ${fmt(parseNum(height), 0)} cm`],
+          ],
+        },
+        {
+          heading: "Resultados",
+          rows: [
+            ["Carga de cálculo Nd", `${fmt(column.Nd, 1)} kN`],
+            ["Área Ac", `${fmt(column.area, 0)} cm²`],
+            ["Rcc (concreto)", `${fmt(column.concrete, 1)} kN`],
+            ["As calculado", `${fmt(column.needed, 2)} cm²`],
+            ["As mínimo", `${fmt(column.minSteel, 2)} cm²`],
+            ["As adotado", `${fmt(column.adopted, 2)} cm²`],
+            ["Taxa de armadura", `${fmt(column.ratio, 2)} %`],
+          ],
+        },
+        {
+          heading: "Hipóteses",
+          text: "Compressão centrada conforme NBR 6118: γf 1,4; γc 1,4; γs 1,15; Rcc = 0,85·fcd·Ac. Sem excentricidades nem flambagem.",
+        },
       ]
     : [];
 
@@ -86,6 +117,15 @@ function PilarPage() {
                 Verificação simplificada de compressão centrada, sem excentricidades nem flambagem. Não substitui o
                 projeto de um engenheiro.
               </Notice>
+            </div>
+
+            <div className="mt-4">
+              <ReportButton
+                title="Pilar de concreto"
+                subtitle="Armadura longitudinal sob compressão centrada"
+                blocks={blocks}
+                filename="pilaris-pilar"
+              />
             </div>
           </>
         ) : (

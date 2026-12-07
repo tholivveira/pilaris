@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_authed/laboratorio/")({
       {
         name: "description",
         content:
-          "Calculadoras de engenharia civil: viga biapoiada, viga em balanço, seção transversal, pilar de concreto, conversor de unidades, formulário e elementos 3D.",
+          "Calculadoras de engenharia civil: viga biapoiada, viga em balanço, seção transversal, pilar de concreto, conversor de unidades, formulário, elementos 3D, simulações de carregamento e editor de estruturas.",
       },
     ],
   }),
@@ -59,11 +59,18 @@ const CALCULATORS = [
     hint: "Fórmulas de vigas, tensões e NBR",
     icon: Sigma,
   },
-];
-
-const ROADMAP = [
-  { title: "Simulações de carregamento", hint: "Comportamento da estrutura", icon: Activity },
-  { title: "Editor de estruturas", hint: "Planta, modelo e cálculo", icon: PenTool },
+  {
+    to: "/laboratorio/simulacao",
+    title: "Simulações de carregamento",
+    hint: "Deformada, momento e cortante ao vivo",
+    icon: Activity,
+  },
+  {
+    to: "/laboratorio/editor",
+    title: "Editor de estruturas",
+    hint: "Planta por eixos, carga por pilar",
+    icon: PenTool,
+  },
 ];
 
 function LaboratorioPage() {
@@ -111,23 +118,6 @@ function LaboratorioPage() {
         </div>
       </section>
 
-      <section>
-        <h2 className="mb-3 font-heading text-[17px] font-extrabold tracking-[-0.02em] text-ink">Em breve</h2>
-        <GlassCard className="divide-y divide-ink/10 px-4">
-          {ROADMAP.map(({ title, hint, icon: Icon }) => (
-            <div key={title} className="flex items-center gap-3 py-3.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink/5 text-ink-muted">
-                <Icon className="h-4 w-4" strokeWidth={1.7} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[12.5px] font-bold text-ink-soft">{title}</span>
-                <span className="mt-0.5 block text-[11px] text-ink-muted">{hint}</span>
-              </span>
-              <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-ink-muted">Em breve</span>
-            </div>
-          ))}
-        </GlassCard>
-      </section>
     </div>
   );
 }

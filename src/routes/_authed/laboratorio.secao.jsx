@@ -6,6 +6,7 @@ import NumberField from "@/components/laboratorio/NumberField";
 import Segmented from "@/components/laboratorio/Segmented";
 import ResultGrid from "@/components/laboratorio/ResultGrid";
 import SectionDiagram from "@/components/laboratorio/SectionDiagram";
+import ReportButton from "@/components/laboratorio/ReportButton";
 import { SECTION_SHAPES, fmt, parseNum, sectionProps } from "@/lib/calculos";
 
 export const Route = createFileRoute("/_authed/laboratorio/secao")({
@@ -34,6 +35,34 @@ function SecaoPage() {
         { label: "Inércia Iy", value: fmt(props.Iy), unit: "cm⁴" },
         { label: "Módulo Wx", value: fmt(props.Wx), unit: "cm³" },
         { label: "Raio i", value: fmt(props.i), unit: "cm" },
+      ]
+    : [];
+
+  const blocks = props
+    ? [
+        {
+          heading: "Seção",
+          rows: [
+            ["Forma", shape === "retangular" ? "Retangular" : shape === "circular" ? "Circular" : "Tubular"],
+            ...(shape === "retangular" ? [["Base × altura", `${fmt(b, 1)} × ${fmt(h, 1)} cm`]] : []),
+            ...(shape === "circular" ? [["Diâmetro", `${fmt(d, 1)} cm`]] : []),
+            ...(shape === "tubular" ? [["D × d", `${fmt(D, 1)} × ${fmt(d, 1)} cm`]] : []),
+          ],
+        },
+        {
+          heading: "Propriedades",
+          rows: [
+            ["Área", `${fmt(props.area, 2)} cm²`],
+            ["Inércia Ix", `${fmt(props.Ix, 2)} cm⁴`],
+            ["Inércia Iy", `${fmt(props.Iy, 2)} cm⁴`],
+            ["Módulo Wx", `${fmt(props.Wx, 2)} cm³`],
+            ["Raio de giração i", `${fmt(props.i, 2)} cm`],
+          ],
+        },
+        {
+          heading: "Hipóteses",
+          text: "Seção cheia ou vazada de parede fina, eixos centrais principais. O eixo x é o eixo forte da seção.",
+        },
       ]
     : [];
 
@@ -76,7 +105,17 @@ function SecaoPage() {
         </div>
 
         {props ? (
-          <ResultGrid items={items} />
+          <>
+            <ResultGrid items={items} />
+            <div className="mt-4">
+              <ReportButton
+                title="Seção transversal"
+                subtitle="Propriedades geométricas"
+                blocks={blocks}
+                filename="pilaris-secao"
+              />
+            </div>
+          </>
         ) : (
           <p className="text-[12.5px] text-ink-muted">
             {shape === "tubular"

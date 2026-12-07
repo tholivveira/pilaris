@@ -9,6 +9,7 @@ import Segmented from "@/components/laboratorio/Segmented";
 import ResultGrid from "@/components/laboratorio/ResultGrid";
 import Notice from "@/components/laboratorio/Notice";
 import ElementViewer from "@/components/laboratorio/ElementViewer";
+import ReportButton from "@/components/laboratorio/ReportButton";
 import { useAppearance } from "@/components/theme/ThemeProvider";
 import { ELEMENTS_3D, defaultsFor, resultsOf, sizeOf } from "@/lib/elements3d";
 import { fmt, parseNum } from "@/lib/calculos";
@@ -62,6 +63,25 @@ function ElementosPage() {
 
   const results = useMemo(() => resultsOf(kind, size, parseNum(values[spec.load.key])), [kind, size, spec, values]);
   const items = buildItems(kind, results);
+
+  const blocks = [
+    {
+      heading: "Elemento",
+      rows: [
+        ["Tipo", spec.label],
+        [spec.load.label, `${fmt(parseNum(values[spec.load.key]), 1)} ${spec.load.unit}`],
+        ...spec.fields.map((field) => [field.label, `${fmt(parseNum(values[field.key]), 2)} ${field.unit}`]),
+      ],
+    },
+    {
+      heading: "Resultados",
+      rows: items.map((item) => [item.label, `${item.value} ${item.unit}`]),
+    },
+    {
+      heading: "Hipóteses",
+      text: "Peso específico do concreto armado 25 kN/m³. Tensões calculadas com a seção bruta e comportamento elástico linear.",
+    },
+  ];
 
   const changeKind = (next) => {
     setKind(next);
@@ -141,6 +161,14 @@ function ElementosPage() {
                 : "σ = N/A em compressão centrada, sem excentricidade nem flambagem."}{" "}
             Arraste o modelo para girar e use a roda para aproximar.
           </Notice>
+        </div>
+        <div className="mt-4">
+          <ReportButton
+            title="Elemento estrutural"
+            subtitle={`${spec.label} · prévia em escala real`}
+            blocks={blocks}
+            filename="pilaris-elemento"
+          />
         </div>
       </GlassCard>
     </CalcPage>
