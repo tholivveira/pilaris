@@ -7,11 +7,16 @@ import ActiveCourseCard from "@/components/home/ActiveCourseCard";
 import ShelfPickCard from "@/components/home/ShelfPickCard";
 import DailyGoalCard from "@/components/home/DailyGoalCard";
 import ShortcutGrid from "@/components/home/ShortcutGrid";
-import { getDashboard } from "@/lib/server-fns";
+import RankingCard from "@/components/home/RankingCard";
+import MyTracksButton from "@/components/home/MyTracksButton";
+import { getDashboard, getRanking } from "@/lib/server-fns";
 import { DAILY_GOAL_MIN, buildStats, dayKey, minutesOn, streakDays } from "@/lib/study-metrics";
 
 export const Route = createFileRoute("/_authed/")({
-  loader: () => getDashboard(),
+  loader: async () => {
+    const [dashboard, ranking] = await Promise.all([getDashboard(), getRanking()]);
+    return { ...dashboard, ranking };
+  },
   head: () => ({
     meta: [
       { title: "Início · Pilaris" },
@@ -22,7 +27,7 @@ export const Route = createFileRoute("/_authed/")({
 });
 
 function InicioPage() {
-  const { totals, active, activity, reading } = Route.useLoaderData();
+  const { totals, active, activity, reading, ranking } = Route.useLoaderData();
   const streak = streakDays(activity);
   const minutes = minutesOn(activity, dayKey(new Date()));
   const stats = buildStats(totals, streak);
@@ -40,6 +45,10 @@ function InicioPage() {
       <GlassCard radius="md" className="rise px-2 py-4" style={{ animationDelay: "60ms" }}>
         <StatStrip stats={stats} />
       </GlassCard>
+
+      <div className="rise" style={{ animationDelay: "90ms" }}>
+        <MyTracksButton done={totals.lessons_done} total={totals.lessons_total} />
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-5">
         <section className="rise" style={{ animationDelay: "110ms" }}>
@@ -62,6 +71,11 @@ function InicioPage() {
       </div>
 
       <section className="rise" style={{ animationDelay: "230ms" }}>
+        <SectionHeader title="Ranking geral" />
+        <RankingCard ranking={ranking} />
+      </section>
+
+      <section className="rise" style={{ animationDelay: "270ms" }}>
         <SectionHeader title="Atalhos" />
         <ShortcutGrid />
       </section>

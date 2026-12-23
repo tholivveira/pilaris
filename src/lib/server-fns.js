@@ -498,3 +498,73 @@ export const getStudyStats = createServerFn({ method: "GET" })
       },
     };
   });
+
+/* ---------------- Ranking geral ---------------- */
+
+export const getRanking = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44();
+    const admin = base44.asServiceRole;
+    const [users, attempts, progress, lessons] = await Promise.all([
+      admin.entities.User.list("-created_date", 500),
+      admin.entities.QuizAttempt.list("-finished_at", 2000),
+      admin.entities.LessonProgress.list("-updated_date", 2000),
+      admin.entities.Lesson.list("order", 500),
+    ]);
+
+    const lessonsByTrack = new Map();
+    lessons.forEach((lesson) => {
+      const ids = lessonsByTrack.get(lesson.track_id) ?? [];
+      ids.push(lesson.id);
+      lessonsByTrack.set(lesson.track_id, ids);
+    });
+
+    const doneByUser = new Map();
+    progress.forEach((row) => {
+      if (row.status !== "concluida") return;
+      const done = doneByUser.get(row.created_by_id) ?? new Set();
+      done.add(row.lesson_id);
+      doneByUser.set(row.created_by_id, done);
+    });
+
+    const scoresByUser = new Map();
+    attempts.forEach((attempt) => {
+      if (typeof attempt.score !== "number") return;
+      const scores = scoresByUser.get(attempt.created_by_id) ?? [];
+      scores.push(attempt.score);
+      scoresByUser.set(attempt.created_by_id, scores);
+    });
+
+    const rows = users.map((user) => {
+      const done = doneByUser.get(user.id) ?? new Set();
+      const scores = scoresByUser.get(user.id) ?? [];
+      const tracksCompleted = [...lessonsByTrack.values()].filter(
+        (ids) => ids.length && ids.every((id) => done.has(id)),
+      ).length;
+
+      return {
+        id: user.id,
+        name: (user.full_name || "Estudante").trim(),
+        tracks_completed: tracksCompleted,
+        lessons_done: done.size,
+        best_score: scores.length ? Math.max(...scores) : null,
+        active: done.size > 0 || scores.length > 0,
+        is_me: user.id === context.user.id,
+      };
+    });
+
+    const ranked = rows
+      .filter((row) => row.active)
+      .sort(
+        (a, b) =>
+          b.tracks_completed - a.tracks_completed ||
+          (b.best_score ?? -1) - (a.best_score ?? -1) ||
+          b.lessons_done - a.lessons_done,
+      )
+      .map((row, index) => ({ ...row, position: index + 1 }));
+
+    const me = ranked.find((row) => row.is_me) ?? { ...rows.find((row) => row.is_me), position: null };
+
+    return { entries: ranked.slice(0, 10), me, total: ranked.length };
+  });
