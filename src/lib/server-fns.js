@@ -441,6 +441,7 @@ export const getStudyStats = createServerFn({ method: "GET" })
 
     const lessonById = new Map(lessons.map((lesson) => [lesson.id, lesson]));
     const quizById = new Map(quizzes.map((quiz) => [quiz.id, quiz]));
+    const trackById = new Map(tracks.map((track) => [track.id, track]));
     const completed = progress.filter((row) => row.status === "concluida");
 
     // Pontos de atividade: aula concluída ou simulado finalizado.
@@ -486,9 +487,28 @@ export const getStudyStats = createServerFn({ method: "GET" })
 
     const scores = attempts.map((attempt) => attempt.score).filter((score) => typeof score === "number");
 
+    // Histórico de simulados em ordem decrescente de nota, para o relatório em PDF.
+    const attemptRows = attempts
+      .filter((attempt) => attempt.finished_at)
+      .map((attempt) => {
+        const quiz = quizById.get(attempt.quiz_id);
+        return {
+          id: attempt.id,
+          quiz_title: quiz?.title ?? "Simulado",
+          track_title: quiz?.track_id ? (trackById.get(quiz.track_id)?.title ?? null) : null,
+          score: attempt.score,
+          correct_count: attempt.correct_count ?? 0,
+          total: attempt.total ?? 0,
+          finished_at: attempt.finished_at,
+        };
+      })
+      .sort((a, b) => b.score - a.score || String(b.finished_at).localeCompare(String(a.finished_at)))
+      .slice(0, 60);
+
     return {
       tracks: trackRows.sort((a, b) => b.progress - a.progress),
       activity,
+      attempts: attemptRows,
       totals: {
         minutes: activity.reduce((total, item) => total + (item.minutes || 0), 0),
         lessons_done: completed.length,

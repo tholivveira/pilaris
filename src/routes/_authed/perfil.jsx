@@ -17,7 +17,7 @@ function PerfilPage() {
   return (
     <div className="space-y-5">
       <IdentityCard user={user} />
-      <StatsPanel stats={stats} />
+      <StatsPanel stats={stats} userName={user?.full_name || user?.email?.split("@")[0]} />
       <AppearancePanel />
     </div>
   );

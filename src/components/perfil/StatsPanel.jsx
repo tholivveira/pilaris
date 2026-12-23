@@ -1,9 +1,10 @@
 import GlassCard from "@/components/glass/GlassCard";
 import StudyTimeChart from "@/components/perfil/StudyTimeChart";
 import TrackProgressList from "@/components/perfil/TrackProgressList";
+import PerformanceReportButton from "@/components/perfil/PerformanceReportButton";
 import { DAILY_GOAL_MIN, formatMinutes } from "@/lib/study-metrics";
 
-export default function StatsPanel({ stats }) {
+export default function StatsPanel({ stats, userName }) {
   const { totals, tracks, activity } = stats;
   const cells = [
     { value: formatMinutes(totals.minutes), label: "Tempo de estudo" },
@@ -14,8 +15,15 @@ export default function StatsPanel({ stats }) {
   return (
     <>
       <GlassCard radius="lg" className="p-5 sm:p-7">
-        <p className="eyebrow">Estatísticas</p>
-        <h2 className="mt-2 font-heading text-[18px] font-extrabold tracking-[-0.02em] text-ink">Seu progresso</h2>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="eyebrow">Estatísticas</p>
+            <h2 className="mt-2 font-heading text-[18px] font-extrabold tracking-[-0.02em] text-ink">
+              Seu progresso
+            </h2>
+          </div>
+          <PerformanceReportButton stats={stats} name={userName} />
+        </div>
         <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-muted">
           Evolução e tempo dedicado, calculados a partir das aulas concluídas e dos simulados.
         </p>

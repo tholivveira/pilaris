@@ -3,7 +3,15 @@ const PAGE_W = 210;
 const PAGE_H = 297;
 const CONTENT_W = PAGE_W - MARGIN * 2;
 
-export async function downloadReport({ title, subtitle, blocks = [], note = "", filename = "pilaris-relatorio" }) {
+export async function downloadReport({
+  title,
+  subtitle,
+  blocks = [],
+  note = "",
+  filename = "pilaris-relatorio",
+  meta = "Laboratório de Engenharia",
+  footer = "Documento gerado no Pilaris — confira sempre as hipóteses adotadas.",
+}) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   let y = MARGIN + 4;
@@ -22,7 +30,7 @@ export async function downloadReport({ title, subtitle, blocks = [], note = "", 
     y += 5;
   }
   const stamp = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  doc.text(`Pilaris · Laboratório de Engenharia · ${stamp}`, MARGIN, y);
+  doc.text(`Pilaris · ${meta} · ${stamp}`, MARGIN, y);
 
   y += 3;
   doc.setDrawColor(205);
@@ -94,7 +102,7 @@ export async function downloadReport({ title, subtitle, blocks = [], note = "", 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.5);
     doc.setTextColor(155, 155, 155);
-    doc.text("Documento gerado no Pilaris — confira sempre as hipóteses adotadas.", MARGIN, PAGE_H - 10);
+    doc.text(footer, MARGIN, PAGE_H - 10);
     doc.text(`${page}/${pages}`, PAGE_W - MARGIN, PAGE_H - 10, { align: "right" });
   }
 
