@@ -67,6 +67,16 @@ export const LAB_GUIDES = {
     ["Escolha o carregamento.", "Mova a carga e acompanhe os diagramas.", "Anote a posição que gera o maior esforço."],
     ["Achar que o ponto de maior momento é sempre o meio do vão.", "Confundir escala ampliada com deslocamento real."],
   ),
+  "/laboratorio/portico": guide(
+    "Em um pórtico, viga e pilar trabalham juntos: a ligação rígida passa parte do momento da viga para o pilar. Mudar a rigidez de uma barra redistribui os esforços em todas.",
+    ["Desenhe os pilares e depois as vigas.", "Confira os apoios e aplique as cargas.", "Veja em Tensões onde há tração.", "Compare o momento com o corte da seção.", "Mude uma seção e observe a redistribuição."],
+    ["Ler a deformada ampliada como deslocamento real.", "Achar que concreto comprimido dentro do limite dispensa armadura.", "Esquecer que apoio móvel não segura força horizontal."],
+  ),
+  "/laboratorio/dinamica": guide(
+    "Uma carga que varia no tempo pode causar mais esforço que a mesma carga parada. Tudo depende da relação entre o ritmo da carga e a frequência natural da estrutura.",
+    ["Escolha a carga e observe a frequência natural.", "Compare o uso parado com o uso máximo.", "Aproxime a frequência da máquina da natural e veja a ressonância.", "Aumente o amortecimento e compare.", "Aplique a carga limite."],
+    ["Dimensionar equipamento vibratório só pelo peso.", "Supor que mais massa sempre ajuda.", "Tomar o sismo sintético como espectro de norma."],
+  ),
   "/laboratorio/editor": guide(
     "Uma malha regular distribui melhor as cargas. A área de influência de cada pilar vai até metade do vão vizinho.",
     ["Defina os eixos.", "Confira os vãos.", "Compare a carga entre pilares internos, de borda e de canto."],

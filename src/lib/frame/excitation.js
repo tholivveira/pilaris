@@ -151,5 +151,5 @@ export function buildExcitation(model, mesh, M, { type, amp, extra, target }, pe
     monitor,
     force: (t) => inertia.map((value) => (value * quakeRaw(t)) / QUAKE_PEAK),
     markers: () => [],
-    };
+  };
 }

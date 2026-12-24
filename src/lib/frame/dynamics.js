@@ -114,6 +114,7 @@ export function simulateDynamics(model, params) {
   let critical = null;
   let dynamicPeak = 0;
   let quasiPeak = 0;
+  let pendingUtil = 0;
 
   for (let step = 0; step <= steps; step += 1) {
     if (step > 0) {
@@ -157,12 +158,11 @@ export function simulateDynamics(model, params) {
 
     if (step === 0) history[0].util = stepUtil;
     else {
-      const pending = history.pending ?? 0;
-      history.pending = Math.max(pending, stepUtil);
+      pendingUtil = Math.max(pendingUtil, stepUtil);
       if (step % stride === 0) {
         frames.push(Float32Array.from(u, (value, i) => value + base[i]));
-        history.push({ t: step * dt, d: u[monitor.dof] * 1000, util: history.pending });
-        history.pending = 0;
+        history.push({ t: step * dt, d: u[monitor.dof] * 1000, util: pendingUtil });
+        pendingUtil = 0;
       }
     }
   }
@@ -181,7 +181,7 @@ export function simulateDynamics(model, params) {
     maxUtil,
     staticUtil: history[0].util,
     critical,
-    capacity: Number.isFinite(capacity) ? capacity : null,
+    capacity: Number.isFinite(capacity) ? Math.max(0, capacity) : null,
     maxDisp: Math.max(...frames.map((frame) => mesh.nodes.reduce((best, { dofs }) => {
       const dx = dofs[0] < 0 ? 0 : frame[dofs[0]];
       const dy = dofs[1] < 0 ? 0 : frame[dofs[1]];

@@ -13,7 +13,7 @@ export default function ThemeToggle({ className }) {
       aria-label={isDark ? "Ativar tema claro" : "Ativar tema escuro"}
       title={isDark ? "Tema claro" : "Tema escuro"}
       className={cn(
-        "glass flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink transition-transform duration-200 hover:scale-[1.04] active:scale-95",
+        "glass glass-control flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink transition-transform duration-200 hover:scale-[1.04] active:scale-95",
         className,
       )}
     >

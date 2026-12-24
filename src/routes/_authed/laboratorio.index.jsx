@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_authed/laboratorio/")({
       {
         name: "description",
         content:
-          "Calculadoras de engenharia civil: viga biapoiada, viga em balanço, seção transversal, pilar de concreto, conversor de unidades, formulário, elementos 3D, simulações de carregamento e editor de estruturas.",
+          "Calculadoras de engenharia civil: viga biapoiada, viga em balanço, seção transversal, pilar de concreto, conversor de unidades, formulário, elementos 3D, simulações de carregamento, cargas dinâmicas e editor de estruturas.",
       },
     ],
   }),

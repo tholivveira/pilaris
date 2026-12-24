@@ -54,6 +54,7 @@ export default {
   				ink: 'hsl(var(--brand-ink) / <alpha-value>)'
   			},
   			brand2: 'hsl(var(--brand2) / <alpha-value>)',
+  			knob: 'hsl(var(--knob) / <alpha-value>)',
   			ink: {
   				DEFAULT: 'hsl(var(--ink) / <alpha-value>)',
   				soft: 'hsl(var(--ink-soft) / <alpha-value>)',

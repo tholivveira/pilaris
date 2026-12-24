@@ -15,7 +15,7 @@ export default function ModulesMenu() {
         <button
           type="button"
           aria-label="Abrir todos os módulos"
-          className="glass flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full text-ink transition-transform duration-200 active:scale-95 sm:px-4 lg:hidden"
+          className="glass glass-control flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full text-ink transition-transform duration-200 active:scale-95 sm:px-4 lg:hidden"
         >
           <LayoutGrid className="h-[18px] w-[18px]" strokeWidth={1.6} />
           <span className="hidden text-[13px] font-semibold sm:inline">Módulos</span>

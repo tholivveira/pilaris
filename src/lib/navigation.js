@@ -23,6 +23,8 @@ import {
   Sigma,
   Square,
   UserRound,
+  LayoutGrid,
+  Waves,
 } from "lucide-react";
 
 export const LAB_GROUPS = [
@@ -31,7 +33,9 @@ export const LAB_GROUPS = [
     tools: [
       { to: "/laboratorio/elementos", label: "Elementos 3D", hint: "Sete elementos em escala real, do pilar ao arrimo", icon: Box },
       { to: "/laboratorio/simulacao", label: "Simulações de carregamento", hint: "Deformada, momento e cortante ao vivo", icon: Activity },
-      { to: "/laboratorio/editor", label: "Editor de estruturas", hint: "Planta por eixos, carga por pilar", icon: PenTool },
+      { to: "/laboratorio/portico", label: "Editor de estruturas", hint: "Desenhe vigas e pilares com tensões ao vivo", icon: PenTool },
+      { to: "/laboratorio/dinamica", label: "Cargas dinâmicas", hint: "Impacto, vento, sismo e carga limite", icon: Waves },
+      { to: "/laboratorio/editor", label: "Planta de pilares", hint: "Planta por eixos, carga por pilar", icon: LayoutGrid },
     ],
   },
   {

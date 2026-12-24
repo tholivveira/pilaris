@@ -1,35 +1,46 @@
 import { Link } from "@tanstack/react-router";
+import GlassBar from "@/components/glass/GlassBar";
 import { cn } from "@/lib/utils";
 import { TAB_MODULES, isNavActive, useActivePath } from "@/lib/navigation";
 
 export default function GlassTabBar() {
   const pathname = useActivePath();
+  const current = TAB_MODULES.findIndex((item) => isNavActive(pathname, item.to));
 
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] z-40 mx-auto w-[calc(100%-1.5rem)] max-w-[420px] px-0 md:max-w-[600px] lg:hidden"
+      className="fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] z-40 mx-auto w-[calc(100%-1.5rem)] max-w-[420px] md:max-w-[560px] lg:hidden"
     >
-      <div className="glass glass-lens flex items-center gap-0.5 rounded-full p-1.5">
-        {TAB_MODULES.map((item) => {
-          const active = isNavActive(pathname, item.to);
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.to}
-              to={item.to}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex min-h-[54px] flex-1 flex-col items-center justify-center gap-1 rounded-full transition-all duration-200",
-                active ? "bg-glass-strong text-brand" : "text-ink-muted hover:text-ink-soft",
-              )}
-            >
-              <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.1 : 1.6} />
-              <span className="text-[10px] font-semibold tracking-[0.01em] md:text-[12px]">{item.label}</span>
-            </Link>
-          );
-        })}
-      </div>
+      <GlassBar className="rounded-full p-1">
+        <div className="relative flex">
+          {current >= 0 ? (
+            <span
+              aria-hidden="true"
+              className="glass-thumb absolute inset-y-0 left-0 rounded-full"
+              style={{ width: `${100 / TAB_MODULES.length}%`, transform: `translateX(${current * 100}%)` }}
+            />
+          ) : null}
+          {TAB_MODULES.map((item, index) => {
+            const active = index === current;
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 rounded-full transition-colors duration-200",
+                  active ? "text-ink" : "text-ink-soft hover:text-ink",
+                )}
+              >
+                <Icon className="h-[21px] w-[21px]" strokeWidth={active ? 2.2 : 1.7} />
+                <span className="text-[10.5px] font-semibold md:text-[11.5px]">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </GlassBar>
     </nav>
   );
 }

@@ -130,7 +130,7 @@ export const PRESETS = [
   { id: "portico", label: "Pórtico", create: () => build([[0, 0, 0, 3, COLUMN], [6, 0, 6, 3, COLUMN], [0, 3, 6, 3, BEAM, 15]]) },
   { id: "biapoiada", label: "Viga biapoiada", create: () => build([[0, 0, 6, 0, BEAM, 15]], { "0,0": "pinned", "6,0": "roller" }) },
   { id: "continua", label: "Viga contínua", create: () => build([[0, 0, 5, 0, BEAM, 15], [5, 0, 10, 0, BEAM, 15]], { "0,0": "pinned", "5,0": "roller", "10,0": "roller" }) },
-  { id: "balanco", label: "Pilar com balanço", create: () => build([[0, 0, 0, 3, COLUMN], [0, 3, 2.5, 3, BEAM, 10]]) },
+  { id: "balanco", label: "Pilar com balanço", create: () => build([[0, 0, 0, 3, BEAM], [0, 3, 2, 3, BEAM, 10]]) },
   {
     id: "andares",
     label: "Dois andares",

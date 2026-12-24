@@ -17,7 +17,7 @@ export const PROFILES = {
   W410: { label: "W410 × 60", h: 40.7, b: 17.8, A: 76.2, I: 21707, W: 1066.7 },
 };
 
-export const DEFAULT_SECTION = { material: "concreto", b: 20, h: 40, profile: "W310" };
+export const DEFAULT_SECTION = { material: "concreto", bw: 20, h: 40, profile: "W310" };
 
 /** Propriedades em kN e m. */
 export function memberProps(member) {
@@ -29,13 +29,13 @@ export function memberProps(member) {
     return { ...base, h: h / 100, A: A * 1e-4, I: I * 1e-8, W: W * 1e-6, weight: material.weight * A * 1e-4 };
   }
 
-  const b = member.b / 100;
+  const b = member.bw / 100;
   const h = member.h / 100;
   return { ...base, h, A: b * h, I: (b * h ** 3) / 12, W: (b * h * h) / 6, weight: material.weight * b * h };
 }
 
 export const sectionLabel = (member) =>
-  member.material === "aco" ? PROFILES[member.profile].label : `${member.b} × ${member.h} cm`;
+  member.material === "aco" ? PROFILES[member.profile].label : `${member.bw} × ${member.h} cm`;
 
 /** Tensões nas fibras em MPa (tração positiva). N em kN, M em kN·m. */
 export function fiberStress(props, N, M) {

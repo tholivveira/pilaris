@@ -37,7 +37,7 @@ export default function NotificationBell() {
         <button
           type="button"
           aria-label={pending ? `Notificações (${pending} pendentes)` : "Notificações"}
-          className="glass relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink transition-transform duration-200 hover:scale-[1.04] active:scale-95"
+          className="glass glass-control relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink transition-transform duration-200 hover:scale-[1.04] active:scale-95"
         >
           <Bell className="h-[18px] w-[18px]" strokeWidth={1.6} />
           {pending ? (
@@ -50,7 +50,7 @@ export default function NotificationBell() {
 
       <SheetContent
         side="right"
-        className="w-full max-w-[400px] border-0 bg-glass-strong p-0 backdrop-blur-2xl sm:max-w-[400px]"
+        className="w-full max-w-[400px] border-0 bg-surface-solid/85 p-0 backdrop-blur-2xl sm:max-w-[400px]"
       >
         <SheetHeader className="border-b border-ink/10 px-5 py-4 text-left">
           <SheetTitle className="font-heading text-[15px] font-extrabold tracking-[-0.02em] text-ink">

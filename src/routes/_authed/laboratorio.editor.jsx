@@ -11,7 +11,7 @@ import { fmt, parseNum } from "@/lib/calculos";
 import { KIND_LABEL, buildPlan } from "@/lib/estruturas";
 
 export const Route = createFileRoute("/_authed/laboratorio/editor")({
-  head: () => ({ meta: [{ title: "Editor de estruturas · Pilaris" }] }),
+  head: () => ({ meta: [{ title: "Planta de pilares · Pilaris" }] }),
   component: EditorPage,
 });
 
@@ -75,7 +75,7 @@ function EditorPage() {
 
   return (
     <CalcPage
-      title="Editor de estruturas"
+      title="Planta de pilares"
       description="Desenhe a planta por eixos e vãos, toque num pilar e veja a carga que desce até a fundação."
     >
       <GlassCard radius="lg" className="space-y-4 p-5">
@@ -144,7 +144,7 @@ function EditorPage() {
             </div>
             <div className="mt-4">
               <ReportButton
-                title="Editor de estruturas"
+                title="Planta de pilares"
                 subtitle={`Planta ${nx} × ${ny} vãos · ${fmt(lx, 2)} × ${fmt(ly, 2)} m`}
                 blocks={blocks}
                 note="Relatório de estudo: os valores não substituem o projeto assinado por engenheiro responsável."

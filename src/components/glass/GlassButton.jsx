@@ -7,8 +7,8 @@ export const glassButton = cva(
     variants: {
       variant: {
         primary:
-          "bg-brand text-brand-ink shadow-[0_18px_34px_-18px_var(--brand-glow)] hover:brightness-[1.07] active:scale-[0.985]",
-        glass: "glass text-ink hover:bg-glass-strong active:scale-[0.985]",
+          "bg-brand text-brand-ink hover:opacity-90 active:scale-[0.96]",
+        glass: "glass glass-control text-ink active:scale-[0.96]",
         quiet: "text-ink-soft hover:bg-glass hover:text-ink",
       },
       size: {

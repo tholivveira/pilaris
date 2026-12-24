@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowUp, Loader2 } from "lucide-react";
+import GlassBar from "@/components/glass/GlassBar";
 import GlassButton from "@/components/glass/GlassButton";
 
 /** `onSend(texto)` retorna true quando a mensagem foi enviada; em caso de falha o texto permanece. */
@@ -20,7 +21,7 @@ export default function ChatComposer({ onSend, busy = false, autoFocus = false }
   };
 
   return (
-    <form onSubmit={submit} className="glass glass-lens flex items-end gap-2 rounded-[28px] p-2 pl-5">
+    <GlassBar as="form" onSubmit={submit} className="flex items-end gap-2 rounded-[28px] p-2 pl-5">
       <textarea
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -35,6 +36,6 @@ export default function ChatComposer({ onSend, busy = false, autoFocus = false }
       <GlassButton type="submit" size="icon" aria-label="Enviar" disabled={busy || !text.trim()} className="shrink-0">
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" strokeWidth={2.4} />}
       </GlassButton>
-    </form>
+    </GlassBar>
   );
 }
