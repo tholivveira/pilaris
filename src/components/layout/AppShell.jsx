@@ -5,9 +5,11 @@ import GlassHeader from "@/components/layout/GlassHeader";
 import GlassTabBar from "@/components/layout/GlassTabBar";
 import SideNav from "@/components/layout/SideNav";
 import { useAppearance } from "@/components/theme/ThemeProvider";
+import { useIsFocusMode } from "@/hooks/use-focus-mode";
 
 export default function AppShell({ children }) {
   const { layout } = useAppearance();
+  const focus = useIsFocusMode();
   const wide = layout === "wide";
 
   return (
@@ -16,17 +18,18 @@ export default function AppShell({ children }) {
       <LiquidGlassEffects />
       <div
         className={cn(
-          "relative mx-auto flex w-full gap-6 px-4 pb-32 pt-3 lg:px-8 lg:pb-10 lg:pt-6",
-          wide ? "max-w-[1720px]" : "max-w-[1180px]",
+          "relative mx-auto flex w-full gap-6 px-4",
+          focus ? "max-w-[860px] pb-12 pt-3" : "pb-32 pt-3 lg:px-8 lg:pb-10 lg:pt-6",
+          !focus && (wide ? "max-w-[1720px]" : "max-w-[1180px]"),
         )}
       >
-        <SideNav />
+        {focus ? null : <SideNav />}
         <div className="min-w-0 flex-1">
-          <GlassHeader />
-          <main className="mt-4 lg:mt-6">{children}</main>
+          {focus ? null : <GlassHeader />}
+          <main className={focus ? undefined : "mt-4 lg:mt-6"}>{children}</main>
         </div>
       </div>
-      <GlassTabBar />
+      {focus ? null : <GlassTabBar />}
     </div>
   );
 }

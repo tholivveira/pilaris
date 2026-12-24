@@ -31,6 +31,7 @@ export default function LessonActions({ lesson, prev, next, status }) {
       navigate({
         to: "/cursos/$trackId/$lessonId",
         params: { trackId: lesson.track_id, lessonId: next.id },
+        search: true,
       });
     }
   }
@@ -43,6 +44,7 @@ export default function LessonActions({ lesson, prev, next, status }) {
             <Link
               to="/cursos/$trackId/$lessonId"
               params={{ trackId: lesson.track_id, lessonId: prev.id }}
+              search={true}
               className={cn(glassButton({ variant: "glass", size: "sm" }), "flex-1 sm:flex-none")}
             >
               <ChevronLeft className="h-4 w-4" strokeWidth={2} />
@@ -53,6 +55,7 @@ export default function LessonActions({ lesson, prev, next, status }) {
             <Link
               to="/cursos/$trackId/$lessonId"
               params={{ trackId: lesson.track_id, lessonId: next.id }}
+              search={true}
               className={cn(glassButton({ variant: "glass", size: "sm" }), "flex-1 sm:flex-none")}
             >
               Próxima

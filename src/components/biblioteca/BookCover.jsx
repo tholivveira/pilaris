@@ -5,10 +5,19 @@ import { coverOf } from "@/lib/book-covers";
 const PAPER = "#fbf9f4 0px, #fbf9f4 1px, #d3cdc0 2px";
 
 /** Livro como volume real em CSS 3D: capa, lombada, miolo e contracapa. Inclina com o cursor. */
-export default function BookCover({ title, author, style = "noir", pages, className, compact = false }) {
+export default function BookCover({
+  title,
+  author,
+  style = "noir",
+  pages,
+  summary,
+  flipped = false,
+  className,
+  compact = false,
+}) {
   const bookRef = useRef(null);
   const cover = coverOf(style);
-  const depth = Math.min(24, Math.max(10, Math.round((pages || 420) / 32)));
+  const depth = Math.min(36, Math.max(10, Math.round((pages || 420) / 24)));
   const board = { backgroundImage: `linear-gradient(165deg, ${cover.from}, ${cover.to})`, color: cover.ink };
 
   const tilt = (event) => {
@@ -26,12 +35,18 @@ export default function BookCover({ title, author, style = "noir", pages, classN
 
   return (
     <div className={cn("[perspective:900px]", className)} onPointerMove={tilt} onPointerLeave={rest}>
-      <div ref={bookRef} className="book3d relative aspect-[2/3] w-full">
+      <div ref={bookRef} className="book3d relative aspect-[2/3] w-full" style={{ "--flip": flipped ? "180deg" : "0deg" }}>
         <div
           aria-hidden="true"
-          className="absolute inset-0 rounded-[3px] shadow-[0_22px_30px_-10px_rgba(0,0,0,0.6)]"
+          className="absolute inset-0 flex flex-col overflow-hidden rounded-l-[3px] px-2.5 py-3 shadow-[0_22px_30px_-10px_rgba(0,0,0,0.6)]"
           style={{ ...board, transform: `translateZ(${-depth / 2}px) rotateY(180deg)` }}
-        />
+        >
+          <div className="book3d-sheen absolute inset-0" />
+          <p className="relative line-clamp-2 font-serif text-[8px] font-semibold leading-tight">{title}</p>
+          <div className="relative mt-1.5 h-px w-5 bg-current opacity-30" />
+          <p className="relative mt-1.5 line-clamp-[9] text-[7px] leading-[1.45] opacity-80">{summary}</p>
+          <p className="relative mt-auto text-[6px] font-bold uppercase tracking-[0.2em] opacity-55">Pilaris</p>
+        </div>
         <div
           aria-hidden="true"
           className="absolute inset-y-[1.5%] right-[2px]"

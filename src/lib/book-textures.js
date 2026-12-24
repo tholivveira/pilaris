@@ -95,6 +95,40 @@ export const coverTexture = (book, cover) =>
     author.lines.slice(0, 2).forEach((line, index) => ctx.fillText(line, 148, 1300 + index * author.size * 1.3));
   });
 
+export const backTexture = (book, cover) =>
+  paint(PAGE.width, PAGE.height, (ctx) => {
+    board(ctx, PAGE.width, PAGE.height, cover);
+    ctx.fillStyle = ctx.strokeStyle = cover.ink;
+    ctx.globalAlpha = 0.3;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(64, 64, PAGE.width - 156, PAGE.height - 128);
+
+    ctx.globalAlpha = 1;
+    const title = fitText(ctx, book.title, {
+      family: SERIF, weight: 600, size: 68, min: 44, maxWidth: 740, maxLines: 4,
+    });
+    let y = 190;
+    title.lines.forEach((line) => {
+      ctx.fillText(line, 124, y);
+      y += title.size * 1.2;
+    });
+
+    ctx.globalAlpha = 0.85;
+    ctx.font = `400 46px ${SANS}`;
+    y += 50;
+    wrap(ctx, book.summary, 740).forEach((line) => {
+      if (y > 1230) return;
+      ctx.fillText(line, 124, y);
+      y += 70;
+    });
+
+    ctx.globalAlpha = 0.6;
+    ctx.font = `600 34px ${SANS}`;
+    ctx.fillText([book.shelf, book.pages ? `${book.pages} páginas` : null].filter(Boolean).join(" · "), 124, 1310, 740);
+    ctx.font = `700 30px ${SANS}`;
+    ctx.fillText("P I L A R I S", 124, 1375);
+  });
+
 export const boardTexture = (cover) => paint(64, 96, (ctx) => board(ctx, 64, 96, cover));
 
 export const spineTexture = (book, cover, ratio) => {

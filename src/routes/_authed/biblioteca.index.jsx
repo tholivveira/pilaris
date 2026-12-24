@@ -64,6 +64,9 @@ function BibliotecaPage() {
         </section>
       ) : (
         <div className="space-y-9">
+          {books.length ? null : (
+            <p className="py-8 text-center text-[13px] text-ink-muted">Nenhum livro cadastrado ainda.</p>
+          )}
           {shelves.map((shelf) => (
             <Shelf key={shelf.name} name={shelf.name} books={shelf.books} />
           ))}

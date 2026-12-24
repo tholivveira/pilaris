@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, RotateCcw } from "lucide-react";
+import { BookOpen, RefreshCw, RotateCcw } from "lucide-react";
 import GlassButton from "@/components/glass/GlassButton";
 import BookCover from "@/components/biblioteca/BookCover";
 import { useAppearance } from "@/components/theme/ThemeProvider";
@@ -16,13 +16,15 @@ export default function BookViewer({ book }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const openRef = useRef(false);
+  const backRef = useRef(false);
   const [open, setOpen] = useState(false);
+  const [back, setBack] = useState(false);
   const [supported, setSupported] = useState(true);
 
   const frameView = () => {
     const view = openRef.current ? OPENED : CLOSED;
     stageRef.current?.frame(openRef.current ? OPEN_RADIUS : CLOSED_RADIUS);
-    stageRef.current?.view(view.yaw, view.pitch);
+    stageRef.current?.view(view.yaw + (backRef.current ? Math.PI : 0), view.pitch);
   };
 
   useEffect(() => {
@@ -64,9 +66,11 @@ export default function BookViewer({ book }) {
     };
   }, [book, dark]);
 
-  const toggle = () => {
-    openRef.current = !openRef.current;
-    setOpen(openRef.current);
+  const show = (nextOpen, nextBack) => {
+    openRef.current = nextOpen;
+    backRef.current = nextBack;
+    setOpen(nextOpen);
+    setBack(nextBack);
     frameView();
   };
 
@@ -84,11 +88,15 @@ export default function BookViewer({ book }) {
 
   return (
     <div>
-      <div ref={hostRef} className="h-[340px] w-full sm:h-[420px]" />
+      <div ref={hostRef} className="h-[340px] w-full [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)] sm:h-[420px]" />
       <div className="flex items-center justify-center gap-2 pb-1">
-        <GlassButton size="sm" onClick={toggle}>
+        <GlassButton size="sm" onClick={() => show(!open, false)}>
           <BookOpen className="h-4 w-4" strokeWidth={2} />
           {open ? "Fechar livro" : "Abrir livro"}
+        </GlassButton>
+        <GlassButton variant="glass" size="sm" onClick={() => show(false, !back)}>
+          <RefreshCw className="h-4 w-4" strokeWidth={2} />
+          {back ? "Ver capa" : "Ver verso"}
         </GlassButton>
         <GlassButton variant="glass" size="icon" aria-label="Recentralizar vista" onClick={frameView}>
           <RotateCcw className="h-4 w-4" strokeWidth={1.9} />

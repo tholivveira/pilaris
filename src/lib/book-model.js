@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { coverOf } from "@/lib/book-covers";
-import { boardTexture, coverTexture, edgeTexture, pageTexture, spineTexture } from "@/lib/book-textures";
+import { backTexture, boardTexture, coverTexture, edgeTexture, pageTexture, spineTexture } from "@/lib/book-textures";
 
 const W = 1.5;
 const H = 2.2;
@@ -41,7 +41,9 @@ export function buildBook(book, anisotropy) {
   const blank = paper();
 
   // Contracapa e lombada
-  mesh(new THREE.BoxGeometry(W, H, BOARD), [cloth, cloth, cloth, cloth, blank, cloth]).position.z = -depth / 2 + BOARD / 2;
+  mesh(new THREE.BoxGeometry(W, H, BOARD), [
+    cloth, cloth, cloth, cloth, blank, skin(backTexture(book, cover)),
+  ]).position.z = -depth / 2 + BOARD / 2;
   mesh(new THREE.BoxGeometry(BOARD, H, depth), [
     cloth, skin(spineTexture(book, cover, depth / H)), cloth, cloth, cloth, cloth,
   ]).position.x = -W / 2 - BOARD / 2;

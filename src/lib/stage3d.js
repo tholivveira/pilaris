@@ -57,7 +57,7 @@ export function createStage(host, options) {
   key.shadow.mapSize.set(1024, 1024);
   key.shadow.radius = 6;
   key.shadow.normalBias = 0.02;
-  const rim = new THREE.DirectionalLight(0xffffff, 1.3);
+  const rim = new THREE.DirectionalLight(0xffffff, 2.2);
   scene.add(key, key.target, rim);
 
   const floor = new THREE.Mesh(
