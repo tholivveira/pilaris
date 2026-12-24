@@ -1,8 +1,7 @@
-import { Link } from "@tanstack/react-router";
-import { cn } from "@/lib/utils";
 import PilarisMark from "@/components/brand/PilarisMark";
 import ThemeToggle from "@/components/theme/ThemeToggle";
-import { NAV_ITEMS, isNavActive, useActivePath } from "@/components/layout/GlassTabBar";
+import NavBranch from "@/components/layout/NavBranch";
+import { MODULES, useActivePath } from "@/lib/navigation";
 
 export default function SideNav() {
   const pathname = useActivePath();
@@ -20,28 +19,16 @@ export default function SideNav() {
           </div>
         </div>
 
-        <nav aria-label="Navegação principal" className="mt-6 flex flex-col gap-1">
-          {NAV_ITEMS.map((item) => {
-            const active = isNavActive(pathname, item.to);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-[46px] items-center gap-3 rounded-full px-3.5 text-[14px] font-semibold transition-colors duration-200",
-                  active ? "bg-glass-strong text-brand" : "text-ink-soft hover:bg-glass hover:text-ink",
-                )}
-              >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.1 : 1.6} />
-                {item.label}
-              </Link>
-            );
-          })}
+        <nav
+          aria-label="Navegação principal"
+          className="-mx-1 mt-5 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1"
+        >
+          {MODULES.map((item) => (
+            <NavBranch key={item.to} item={item} pathname={pathname} />
+          ))}
         </nav>
 
-        <div className="mt-auto">
+        <div className="mt-3">
           <div className="glass rounded-[20px] p-3">
             <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-ink-muted">Aparência</p>
             <div className="mt-2 flex items-center justify-between gap-2">

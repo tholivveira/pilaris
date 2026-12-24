@@ -1,33 +1,10 @@
 import * as THREE from "three";
-
-const UP = new THREE.Vector3(0, 1, 0);
-const v = (x, y, z) => new THREE.Vector3(x, y, z);
+import { arrows, rods, spread, textLabel, v } from "@/lib/element-parts";
 
 const sizeText = (meters) =>
   meters < 1
     ? `${(meters * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} cm`
     : `${meters.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m`;
-
-/** Posições de -span/2 a +span/2 com espaçamento aproximado e quantidade limitada. */
-function spread(span, spacing, max) {
-  const count = Math.max(2, Math.min(max, Math.round(span / spacing) + 1));
-  return Array.from({ length: count }, (_, index) => -span / 2 + (span * index) / (count - 1));
-}
-
-/** Uma única malha instanciada para todas as barras [início, fim, raio]. */
-function rods(segments, material) {
-  const mesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 10), material, segments.length);
-  const matrix = new THREE.Matrix4();
-  segments.forEach(([from, to, radius], index) => {
-    const direction = to.clone().sub(from);
-    const length = direction.length();
-    const rotation = new THREE.Quaternion().setFromUnitVectors(UP, direction.normalize());
-    matrix.compose(from.clone().add(to).multiplyScalar(0.5), rotation, v(radius, length, radius));
-    mesh.setMatrixAt(index, matrix);
-  });
-  mesh.castShadow = true;
-  return mesh;
-}
 
 function concreteTexture() {
   const canvas = document.createElement("canvas");
@@ -83,6 +60,18 @@ function concreteBody(size, { dark, xray }) {
   return [body, edges];
 }
 
+/** Em corte: parte do concreto é retirada e deixa a armadura à vista. */
+function cutBody(kind, size, options) {
+  const axis = { pilar: "y", viga: "z", laje: "x" }[kind];
+  const length = size[axis] * 0.56;
+  const parts = concreteBody({ ...size, [axis]: length }, options);
+  parts.forEach((part) => {
+    part.position[axis] = (length - size[axis]) / 2;
+  });
+  return parts;
+}
+
+/** Separa barras principais e estribos, que recebem tons diferentes. */
 function rebarSegments(kind, size, radius) {
   const smallest = Math.min(size.x, size.y, size.z);
   const cover = Math.min(0.03, smallest * 0.2);
@@ -92,10 +81,10 @@ function rebarSegments(kind, size, radius) {
   const z = size.z / 2 - cover - bar;
 
   if (kind === "laje") {
-    return [
-      ...spread(z * 2, 0.2, 36).map((at) => [v(-x, -y, at), v(x, -y, at), bar]),
-      ...spread(x * 2, 0.2, 36).map((at) => [v(at, -y + bar * 2, -z), v(at, -y + bar * 2, z), bar]),
-    ];
+    return {
+      main: spread(z * 2, 0.2, 36).map((at) => [v(-x, -y, at), v(x, -y, at), bar]),
+      ties: spread(x * 2, 0.2, 36).map((at) => [v(at, -y + bar * 2, -z), v(at, -y + bar * 2, z), bar]),
+    };
   }
 
   const stirrup = bar * 0.6;
@@ -105,7 +94,7 @@ function rebarSegments(kind, size, radius) {
     const bottom = spread(x * 2, 0.07, 6).map((at) => [v(at, -y, -z), v(at, -y, z), bar * 1.25]);
     const top = [-x, x].map((at) => [v(at, y, -z), v(at, y, z), bar]);
     const loops = spread(z * 2, 0.18, 70).flatMap((at) => loop([v(-x, -y, at), v(x, -y, at), v(x, y, at), v(-x, y, at)]));
-    return [...bottom, ...top, ...loops];
+    return { main: [...bottom, ...top], ties: loops };
   }
 
   const alongX = spread(x * 2, 0.2, 6);
@@ -116,34 +105,53 @@ function rebarSegments(kind, size, radius) {
   ];
   const vertical = points.map(([px, pz]) => [v(px, -y, pz), v(px, y, pz), bar * 1.25]);
   const loops = spread(y * 2, 0.15, 70).flatMap((at) => loop([v(-x, at, -z), v(x, at, -z), v(x, at, z), v(-x, at, z)]));
-  return [...vertical, ...loops];
+  return { main: vertical, ties: loops };
 }
 
-function loadArrows(kind, size, radius, material) {
+function loadModel(kind, size, radius, material) {
   const top = size.y / 2 + radius * 0.02;
-  const scale = kind === "pilar" ? 0.34 : 0.2;
-  const length = radius * scale;
-  const head = length * 0.32;
-  let points = [[0, 0]];
-  if (kind === "viga") points = spread(size.z * 0.96, size.z / 8, 9).map((z) => [0, z]);
-  if (kind === "laje") {
-    points = spread(size.x * 0.84, size.x / 3, 4).flatMap((x) => spread(size.z * 0.84, size.z / 3, 4).map((z) => [x, z]));
-  }
-
+  const length = radius * (kind === "pilar" ? 0.34 : 0.2);
   const thickness = radius * (kind === "pilar" ? 0.014 : 0.006);
-  const shafts = points.map(([x, z]) => [v(x, top + head * 0.9, z), v(x, top + length, z), thickness]);
-  if (kind === "viga") {
-    shafts.push([v(0, top + length, points[0][1]), v(0, top + length, points[points.length - 1][1]), thickness]);
+  let tips = [v(0, top, 0)];
+  if (kind === "viga") tips = spread(size.z * 0.96, size.z / 8, 9).map((z) => v(0, top, z));
+  if (kind === "laje") {
+    tips = spread(size.x * 0.84, size.x / 3, 4).flatMap((x) => spread(size.z * 0.84, size.z / 3, 4).map((z) => v(x, top, z)));
   }
+  const meshes = arrows(tips, { length, thickness }, material);
+  if (kind === "viga") {
+    const line = top + length;
+    meshes.push(rods([[v(0, line, tips[0].z), v(0, line, tips[tips.length - 1].z), thickness]], material));
+  }
+  return { meshes, labelAt: v(0, top + length + radius * 0.1, 0) };
+}
 
-  const cones = new THREE.InstancedMesh(new THREE.ConeGeometry(head * 0.36, head, 16), material, points.length);
-  const matrix = new THREE.Matrix4();
-  const flip = new THREE.Quaternion().setFromAxisAngle(v(1, 0, 0), Math.PI);
-  points.forEach(([x, z], index) => {
-    matrix.compose(v(x, top + head / 2, z), flip, v(1, 1, 1));
-    cones.setMatrixAt(index, matrix);
-  });
-  return [rods(shafts, material), cones];
+/** Reações nos apoios: base do pilar, dois apoios da viga, quatro bordas da laje. */
+function reactionModel(kind, size, radius, base, material) {
+  const length = radius * (kind === "pilar" ? 0.3 : 0.2);
+  const x = size.x / 2;
+  const z = size.z / 2;
+  let tips = [v(0, base, 0)];
+  if (kind === "viga") {
+    const inset = radius * 0.045;
+    tips = [v(0, base, -z + inset), v(0, base, z - inset)];
+  }
+  if (kind === "laje") tips = [v(-x, base, 0), v(x, base, 0), v(0, base, -z), v(0, base, z)];
+  // Na laje o valor é a soma das bordas, então aparece uma única vez.
+  const labels = kind === "laje" ? [tips[3]] : tips;
+  return {
+    meshes: arrows(tips, { upward: true, length, thickness: radius * 0.01 }, material),
+    labelsAt: labels.map((tip) => v(tip.x, tip.y - length - radius * 0.08, tip.z)),
+  };
+}
+
+/** Bloco de base que representa a ligação do pilar com a fundação. */
+function columnBase(size, radius, material) {
+  const height = radius * 0.08;
+  const extra = radius * 0.16;
+  const block = new THREE.Mesh(new THREE.BoxGeometry(size.x + extra, height, size.z + extra), material);
+  block.position.y = -size.y / 2 - height / 2;
+  block.castShadow = block.receiveShadow = true;
+  return { meshes: [block], height };
 }
 
 /** Apoio fixo e apoio móvel da viga biapoiada. */
@@ -160,60 +168,48 @@ function beamSupports(size, radius, material) {
   return { meshes: [pin, roller], height: side };
 }
 
-function dimensionLabel(text, position, radius, dark) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 320;
-  canvas.height = 96;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = dark ? "rgba(8,8,10,0.82)" : "rgba(255,255,255,0.92)";
-  ctx.strokeStyle = dark ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.3)";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(4, 10, 312, 76, 38);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = dark ? "#ffffff" : "#0a0a0c";
-  ctx.font = '600 42px "JetBrains Mono", monospace';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, 160, 50, 280);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false, toneMapped: false }),
-  );
-  sprite.position.copy(position);
-  sprite.scale.set(radius * 0.5, radius * 0.15, 1);
-  sprite.renderOrder = 5;
-  return sprite;
-}
-
-export function buildElement(kind, size, { dark, xray, loaded }) {
+/** `mode`: concreto | corte | armadura. Textos de carga e reação vazios escondem as setas. */
+export function buildElement(kind, size, { dark, mode, loadText, reactionText, showSizes }) {
   const root = new THREE.Group();
   const radius = Math.hypot(size.x, size.y, size.z) / 2;
-  const steel = new THREE.MeshStandardMaterial({ color: dark ? 0xe2e2e6 : 0x4c4c52, metalness: 0.85, roughness: 0.32 });
-  const accent = new THREE.MeshStandardMaterial({ color: dark ? 0xff9f1c : 0xb35c00, roughness: 0.5 });
+  const metal = (color, roughness) => new THREE.MeshStandardMaterial({ color, metalness: 0.85, roughness });
+  const steel = metal(dark ? 0xf0f0f4 : 0x3a3a40, 0.3);
+  const xray = mode === "armadura";
 
-  root.add(...concreteBody(size, { dark, xray }));
-  if (xray) root.add(rods(rebarSegments(kind, size, radius), steel));
-  if (loaded) root.add(...loadArrows(kind, size, radius, accent));
-
-  let floor = -size.y / 2;
-  if (kind === "viga") {
-    const supports = beamSupports(size, radius, steel);
-    root.add(...supports.meshes);
-    floor -= supports.height;
-  } else if (kind === "laje") {
-    floor -= radius * 0.16;
+  root.add(...(mode === "corte" ? cutBody(kind, size, { dark, xray }) : concreteBody(size, { dark, xray })));
+  if (mode !== "concreto") {
+    const bars = rebarSegments(kind, size, radius);
+    root.add(rods(bars.main, steel), rods(bars.ties, metal(dark ? 0x9a9aa2 : 0x77777f, 0.42)));
   }
 
-  const gap = radius * 0.16;
-  root.add(
-    dimensionLabel(sizeText(size.x), v(0, -size.y / 2, size.z / 2 + gap), radius, dark),
-    dimensionLabel(sizeText(size.z), v(size.x / 2 + gap, -size.y / 2, 0), radius, dark),
-    dimensionLabel(sizeText(size.y), v(size.x / 2 + gap, size.y * 0.12, size.z / 2 + gap * 0.4), radius, dark),
-  );
+  let base = -size.y / 2;
+  if (kind !== "laje") {
+    const support = kind === "viga" ? beamSupports(size, radius, steel) : columnBase(size, radius, steel);
+    root.add(...support.meshes);
+    base -= support.height;
+  }
 
-  return { root, radius: radius * (kind === "pilar" && loaded ? 1.42 : 1.12), floor };
+  if (loadText) {
+    const accent = new THREE.MeshStandardMaterial({ color: dark ? 0xff9f1c : 0xb35c00, roughness: 0.5 });
+    const load = loadModel(kind, size, radius, accent);
+    root.add(...load.meshes, textLabel(loadText, load.labelAt, dark));
+  }
+  if (reactionText) {
+    const tone = new THREE.MeshStandardMaterial({ color: dark ? 0xffffff : 0x141417, roughness: 0.5 });
+    const reaction = reactionModel(kind, size, radius, base, tone);
+    root.add(...reaction.meshes, ...reaction.labelsAt.map((at) => textLabel(reactionText, at, dark)));
+  }
+
+  if (showSizes) {
+    const gap = radius * (kind === "pilar" ? 0.36 : 0.16);
+    root.add(
+      textLabel(sizeText(size.x), v(0, -size.y / 2, size.z / 2 + gap), dark),
+      textLabel(sizeText(size.z), v(size.x / 2 + gap, -size.y / 2, 0), dark),
+      textLabel(sizeText(size.y), v(size.x / 2 + gap, size.y * 0.12, size.z / 2 + gap * 0.4), dark),
+    );
+  }
+
+  // Viga e laje são baixas: cabem com menos folga que o pilar com setas em cima e embaixo.
+  const margin = kind !== "pilar" ? 1.14 : loadText || reactionText ? 1.5 : 1.14;
+  return { root, radius: radius * margin, floor: kind === "laje" ? base - radius * 0.16 : base };
 }

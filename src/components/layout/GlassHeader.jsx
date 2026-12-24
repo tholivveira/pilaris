@@ -1,3 +1,4 @@
+import ModulesMenu from "@/components/layout/ModulesMenu";
 import NotificationBell from "@/components/layout/NotificationBell";
 import PilarisMark from "@/components/brand/PilarisMark";
 import ThemeToggle from "@/components/theme/ThemeToggle";
@@ -13,6 +14,7 @@ export default function GlassHeader() {
           </p>
           <p className="mt-1 text-[8.5px] font-bold uppercase tracking-[0.24em] text-ink-muted">Engenharia Civil</p>
         </div>
+        <ModulesMenu />
         <NotificationBell />
         <ThemeToggle />
       </div>

@@ -138,6 +138,22 @@
   }
 }
 
+/* Sem Liquid Glass: todas as superfícies ficam opacas */
+@layer base {
+  :root[data-glass="off"] {
+    --glass-solid-line: 0 0% 82%;
+    --glass-bg: hsl(var(--surface-solid));
+    --glass-bg-strong: hsl(0 0% 91%);
+    --glass-lens: hsl(var(--surface-solid));
+    --glass-border: hsl(var(--glass-solid-line));
+  }
+
+  :root.dark[data-glass="off"] {
+    --glass-solid-line: 0 0% 20%;
+    --glass-bg-strong: hsl(0 0% 14%);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -274,9 +290,16 @@
     backdrop-filter: none;
     background-color: hsl(var(--surface-solid));
     background-image: none;
+    box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.45);
   }
 
-  [data-glass="off"] .glass.glass-lens {
+  [data-glass="off"] .glass::before {
+    background: hsl(var(--glass-solid-line));
+  }
+
+  [data-glass="off"] .glass.glass-lens,
+  [data-glass="off"] [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 

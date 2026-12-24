@@ -34,6 +34,19 @@ export const ELEMENTS_3D = [
   },
 ];
 
+export const ELEMENT_MODES = [
+  { id: "concreto", label: "Concreto" },
+  { id: "corte", label: "Em corte" },
+  { id: "armadura", label: "Armadura" },
+];
+
+export const ELEMENT_VIEWS = [
+  { id: "perspectiva", label: "3D", yaw: -0.95, pitch: 0.3 },
+  { id: "frente", label: "Frente", yaw: 0, pitch: 0 },
+  { id: "lateral", label: "Lateral", yaw: -Math.PI / 2, pitch: 0 },
+  { id: "topo", label: "Topo", yaw: 0, pitch: Math.PI / 2 },
+];
+
 export function defaultsFor(id) {
   const spec = ELEMENTS_3D.find((item) => item.id === id) ?? ELEMENTS_3D[0];
   const base = Object.fromEntries(spec.fields.map((field) => [field.key, field.initial]));

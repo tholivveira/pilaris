@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
+import ToolSwitcher from "@/components/laboratorio/ToolSwitcher";
 
 export default function CalcPage({ eyebrow = "Laboratório", title, description, children }) {
   return (
@@ -11,6 +12,8 @@ export default function CalcPage({ eyebrow = "Laboratório", title, description,
         <ArrowLeft className="h-4 w-4" strokeWidth={2} />
         Laboratório
       </Link>
+
+      <ToolSwitcher />
 
       <div>
         <p className="eyebrow">{eyebrow}</p>

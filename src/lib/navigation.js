@@ -1,0 +1,88 @@
+import { useRouterState } from "@tanstack/react-router";
+import {
+  Activity,
+  ArrowLeftRight,
+  Box,
+  Building2,
+  Compass,
+  FileCheck2,
+  FlaskConical,
+  GraduationCap,
+  Home,
+  Library,
+  MessageCircle,
+  MoveRight,
+  PenTool,
+  Route,
+  Ruler,
+  Sigma,
+  Square,
+  UserRound,
+} from "lucide-react";
+
+export const LAB_GROUPS = [
+  {
+    title: "Modelos e simulação",
+    tools: [
+      { to: "/laboratorio/elementos", label: "Elementos 3D", hint: "Pilar, viga e laje em escala real", icon: Box },
+      { to: "/laboratorio/simulacao", label: "Simulações de carregamento", hint: "Deformada, momento e cortante ao vivo", icon: Activity },
+      { to: "/laboratorio/editor", label: "Editor de estruturas", hint: "Planta por eixos, carga por pilar", icon: PenTool },
+    ],
+  },
+  {
+    title: "Calculadoras",
+    tools: [
+      { to: "/laboratorio/viga", label: "Viga biapoiada", hint: "Reações, cortante, momento e flecha", icon: Ruler },
+      { to: "/laboratorio/balanco", label: "Viga em balanço", hint: "Momento no engaste e flecha na ponta", icon: MoveRight },
+      { to: "/laboratorio/secao", label: "Seção transversal", hint: "Área, inércia, módulo e raio de giração", icon: Square },
+      { to: "/laboratorio/pilar", label: "Pilar de concreto", hint: "Armadura sob compressão centrada", icon: Building2 },
+    ],
+  },
+  {
+    title: "Consulta rápida",
+    tools: [
+      { to: "/laboratorio/conversor", label: "Conversor de unidades", hint: "Força, tensão, momento, carga e mais", icon: ArrowLeftRight },
+      { to: "/laboratorio/formulario", label: "Formulário", hint: "Fórmulas de vigas, tensões e NBR", icon: Sigma },
+    ],
+  },
+];
+
+export const LAB_TOOLS = LAB_GROUPS.flatMap((group) => group.tools);
+
+export const MODULES = [
+  { to: "/", label: "Início", icon: Home, tab: true },
+  {
+    to: "/cursos",
+    label: "Cursos",
+    icon: GraduationCap,
+    tab: true,
+    children: [
+      { to: "/cursos", label: "Trilhas", icon: Route },
+      { to: "/cursos/simulados", label: "Simulados", icon: FileCheck2 },
+    ],
+  },
+  { to: "/laboratorio", label: "Laboratório", icon: FlaskConical, tab: true, children: LAB_TOOLS },
+  { to: "/biblioteca", label: "Biblioteca", icon: Library, tab: true },
+  { to: "/tutor", label: "Tutor IA", icon: MessageCircle },
+  { to: "/carreira", label: "Carreira", icon: Compass },
+  { to: "/perfil", label: "Perfil", icon: UserRound, tab: true },
+];
+
+export const TAB_MODULES = MODULES.filter((item) => item.tab);
+
+export function useActivePath() {
+  return useRouterState({ select: (state) => state.location.pathname });
+}
+
+/** Mantém o módulo ativo também nas telas internas (ex.: /biblioteca/:id). */
+export function isNavActive(pathname, to) {
+  return pathname === to || (to !== "/" && pathname.startsWith(`${to}/`));
+}
+
+/** Entre os subitens, vale o endereço mais específico. */
+export function activeChildPath(children, pathname) {
+  return children
+    .map((child) => child.to)
+    .filter((to) => isNavActive(pathname, to))
+    .sort((a, b) => b.length - a.length)[0];
+}

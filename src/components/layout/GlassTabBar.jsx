@@ -1,23 +1,6 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { FlaskConical, GraduationCap, Home, Library, UserRound } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
-
-export const NAV_ITEMS = [
-  { to: "/", label: "Início", icon: Home },
-  { to: "/cursos", label: "Cursos", icon: GraduationCap },
-  { to: "/laboratorio", label: "Laboratório", icon: FlaskConical },
-  { to: "/biblioteca", label: "Biblioteca", icon: Library },
-  { to: "/perfil", label: "Perfil", icon: UserRound },
-];
-
-export function useActivePath() {
-  return useRouterState({ select: (state) => state.location.pathname });
-}
-
-/** Mantém a aba ativa também nas telas internas (ex.: /biblioteca/:id). */
-export function isNavActive(pathname, to) {
-  return pathname === to || (to !== "/" && pathname.startsWith(`${to}/`));
-}
+import { TAB_MODULES, isNavActive, useActivePath } from "@/lib/navigation";
 
 export default function GlassTabBar() {
   const pathname = useActivePath();
@@ -25,10 +8,10 @@ export default function GlassTabBar() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] z-40 mx-auto w-[calc(100%-1.5rem)] max-w-[420px] px-0 lg:hidden"
+      className="fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] z-40 mx-auto w-[calc(100%-1.5rem)] max-w-[420px] px-0 md:max-w-[600px] lg:hidden"
     >
       <div className="glass glass-lens flex items-center gap-0.5 rounded-full p-1.5">
-        {NAV_ITEMS.map((item) => {
+        {TAB_MODULES.map((item) => {
           const active = isNavActive(pathname, item.to);
           const Icon = item.icon;
           return (
@@ -42,7 +25,7 @@ export default function GlassTabBar() {
               )}
             >
               <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.1 : 1.6} />
-              <span className="text-[9.5px] font-semibold tracking-[0.01em]">{item.label}</span>
+              <span className="text-[10px] font-semibold tracking-[0.01em] md:text-[12px]">{item.label}</span>
             </Link>
           );
         })}

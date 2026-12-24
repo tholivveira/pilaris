@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, RefreshCw, RotateCcw } from "lucide-react";
+import { BookOpen, RefreshCw } from "lucide-react";
 import GlassButton from "@/components/glass/GlassButton";
+import StageControls from "@/components/glass/StageControls";
 import BookCover from "@/components/biblioteca/BookCover";
 import { useAppearance } from "@/components/theme/ThemeProvider";
 import { createStage, disposeModel } from "@/lib/stage3d";
-import { BOOK_FLOOR, CLOSED_RADIUS, OPEN_RADIUS, buildBook } from "@/lib/book-model";
+import { BOOK_FLOOR, CLOSED_HALF, CLOSED_RADIUS, OPEN_HALF, OPEN_RADIUS, buildBook } from "@/lib/book-model";
 
 const CLOSED = { yaw: 0.55, pitch: 0.16 };
 const OPENED = { yaw: 0, pitch: 0.24 };
@@ -23,7 +24,8 @@ export default function BookViewer({ book }) {
 
   const frameView = () => {
     const view = openRef.current ? OPENED : CLOSED;
-    stageRef.current?.frame(openRef.current ? OPEN_RADIUS : CLOSED_RADIUS);
+    if (openRef.current) stageRef.current?.frame(OPEN_RADIUS, OPEN_HALF);
+    else stageRef.current?.frame(CLOSED_RADIUS, CLOSED_HALF);
     stageRef.current?.view(view.yaw + (backRef.current ? Math.PI : 0), view.pitch);
   };
 
@@ -32,7 +34,7 @@ export default function BookViewer({ book }) {
       ...CLOSED,
       dark,
       motion: "sway",
-      label: `Livro 3D interativo: ${book.title}. Use as setas para girar.`,
+      label: `Livro 3D interativo: ${book.title}. Setas giram, mais e menos controlam o zoom.`,
     });
     if (!stage) {
       setSupported(false);
@@ -88,7 +90,10 @@ export default function BookViewer({ book }) {
 
   return (
     <div>
-      <div ref={hostRef} className="h-[340px] w-full [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)] sm:h-[420px]" />
+      <div className="relative">
+        <div ref={hostRef} className="h-[360px] w-full [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)] sm:h-[480px]" />
+        <StageControls onZoom={(factor) => stageRef.current?.zoomBy(factor)} onReset={frameView} />
+      </div>
       <div className="flex items-center justify-center gap-2 pb-1">
         <GlassButton size="sm" onClick={() => show(!open, false)}>
           <BookOpen className="h-4 w-4" strokeWidth={2} />
@@ -98,10 +103,10 @@ export default function BookViewer({ book }) {
           <RefreshCw className="h-4 w-4" strokeWidth={2} />
           {back ? "Ver capa" : "Ver verso"}
         </GlassButton>
-        <GlassButton variant="glass" size="icon" aria-label="Recentralizar vista" onClick={frameView}>
-          <RotateCcw className="h-4 w-4" strokeWidth={1.9} />
-        </GlassButton>
       </div>
+      <p className="mt-2 text-center text-[11.5px] text-ink-muted">
+        Arraste para girar. Clique no livro e use a roda, ou faça a pinça, para aproximar.
+      </p>
     </div>
   );
 }

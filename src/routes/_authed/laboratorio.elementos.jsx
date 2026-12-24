@@ -1,14 +1,13 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { RotateCcw } from "lucide-react";
 import GlassCard from "@/components/glass/GlassCard";
-import GlassButton from "@/components/glass/GlassButton";
 import CalcPage from "@/components/laboratorio/CalcPage";
 import NumberField from "@/components/laboratorio/NumberField";
 import Segmented from "@/components/laboratorio/Segmented";
 import ResultGrid from "@/components/laboratorio/ResultGrid";
 import Notice from "@/components/laboratorio/Notice";
 import ElementViewer from "@/components/laboratorio/ElementViewer";
+import ElementViewPanel from "@/components/laboratorio/ElementViewPanel";
 import ReportButton from "@/components/laboratorio/ReportButton";
 import { useAppearance } from "@/components/theme/ThemeProvider";
 import { ELEMENTS_3D, defaultsFor, resultsOf, sizeOf } from "@/lib/elements3d";
@@ -20,10 +19,18 @@ export const Route = createFileRoute("/_authed/laboratorio/elementos")({
 });
 
 const KIND_OPTIONS = ELEMENTS_3D.map(({ id, label }) => ({ id, label }));
-const VIEW_OPTIONS = [
-  { id: "concreto", label: "Concreto" },
-  { id: "armadura", label: "Armadura" },
-];
+
+/** Textos exibidos sobre as setas de carga e de reação no modelo. */
+function forceTexts(kind, load, results) {
+  if (!(load > 0)) return { loadText: "", reactionText: "" };
+  if (kind === "viga") {
+    return { loadText: `q = ${fmt(load, 1)} kN/m`, reactionText: `R = ${fmt(results.shear, 1)} kN` };
+  }
+  if (kind === "laje") {
+    return { loadText: `q = ${fmt(load, 1)} kN/m²`, reactionText: `ΣR = ${fmt(results.total, 1)} kN` };
+  }
+  return { loadText: `N = ${fmt(load, 1)} kN`, reactionText: `R = ${fmt(load, 1)} kN` };
+}
 
 function buildItems(kind, results) {
   const items = [
@@ -53,8 +60,10 @@ function ElementosPage() {
   const { resolvedTheme } = useAppearance();
   const [kind, setKind] = useState("pilar");
   const [values, setValues] = useState(() => defaultsFor("pilar"));
-  const [resetKey, setResetKey] = useState(0);
-  const [view, setView] = useState("concreto");
+  const [view, setView] = useState({ id: "perspectiva", key: 0 });
+  const [mode, setMode] = useState("concreto");
+  const [forces, setForces] = useState(true);
+  const [sizes, setSizes] = useState(true);
 
   const spec = ELEMENTS_3D.find((item) => item.id === kind) ?? ELEMENTS_3D[0];
 
@@ -68,6 +77,7 @@ function ElementosPage() {
 
   const results = useMemo(() => resultsOf(kind, size, parseNum(values[spec.load.key])), [kind, size, spec, values]);
   const items = buildItems(kind, results);
+  const { loadText, reactionText } = forceTexts(kind, parseNum(values[spec.load.key]), results);
 
   const blocks = [
     {
@@ -88,10 +98,12 @@ function ElementosPage() {
     },
   ];
 
+  const goTo = (id) => setView((current) => ({ id, key: current.key + 1 }));
+
   const changeKind = (next) => {
     setKind(next);
     setValues(defaultsFor(next));
-    setResetKey((key) => key + 1);
+    goTo("perspectiva");
   };
 
   const update = (key, value) => setValues((current) => ({ ...current, [key]: value }));
@@ -102,40 +114,27 @@ function ElementosPage() {
       description="Ajuste dimensões e carga, gire o modelo e leia o resultado do elemento em escala real."
     >
       <GlassCard radius="lg" className="overflow-hidden">
-        <div className="relative">
-          <ElementViewer
-            kind={kind}
-            size={size}
-            loaded={parseNum(values[spec.load.key]) > 0}
-            xray={view === "armadura"}
-            dark={resolvedTheme !== "light"}
-            resetKey={resetKey}
-          />
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-between p-3">
-            <span className="rounded-full border border-ink/10 bg-glass px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-ink-muted backdrop-blur">
-              Prévia em escala
-            </span>
-            <span className="pointer-events-auto">
-              <GlassButton
-                variant="glass"
-                size="icon"
-                aria-label="Recentralizar vista"
-                onClick={() => setResetKey((key) => key + 1)}
-                className="h-9 w-9"
-              >
-                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.9} />
-              </GlassButton>
-            </span>
-          </div>
-        </div>
-        <div className="border-t border-ink/10 p-3">
-          <Segmented options={VIEW_OPTIONS} value={view} onChange={setView} />
-          {view === "armadura" ? (
-            <p className="mt-2 px-1 text-[11.5px] text-ink-muted">
-              Armadura ilustrativa: mostra a disposição típica das barras, sem dimensionamento.
-            </p>
-          ) : null}
-        </div>
+        <ElementViewer
+          kind={kind}
+          size={size}
+          mode={mode}
+          loadText={forces ? loadText : ""}
+          reactionText={forces ? reactionText : ""}
+          showSizes={sizes}
+          dark={resolvedTheme !== "light"}
+          view={view}
+          onReset={() => goTo("perspectiva")}
+        />
+        <ElementViewPanel
+          mode={mode}
+          onMode={setMode}
+          viewId={view.id}
+          onView={goTo}
+          forces={forces}
+          onForces={setForces}
+          sizes={sizes}
+          onSizes={setSizes}
+        />
       </GlassCard>
 
       <GlassCard radius="lg" className="space-y-4 p-5">
@@ -178,8 +177,7 @@ function ElementosPage() {
               ? "Momento e cortante de viga biapoiada com carga distribuída em todo o vão; σ = M/W na fibra mais solicitada."
               : kind === "laje"
                 ? "Carga total = sobrecarga por m² somada ao peso próprio da laje."
-                : "σ = N/A em compressão centrada, sem excentricidade nem flambagem."}{" "}
-            Arraste o modelo para girar e use a roda para aproximar.
+                : "σ = N/A em compressão centrada, sem excentricidade nem flambagem."}
           </Notice>
         </div>
         <div className="mt-4">

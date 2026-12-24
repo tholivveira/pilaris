@@ -14,6 +14,8 @@ const smooth = (value) => {
 
 export const CLOSED_RADIUS = Math.hypot(W, H) / 2;
 export const OPEN_RADIUS = Math.hypot(W * 2, H) / 2;
+export const CLOSED_HALF = { x: W / 2 + BOARD, y: H / 2, z: 0.23 };
+export const OPEN_HALF = { x: W + BOARD, y: H / 2, z: 0.35 };
 export const BOOK_FLOOR = -H / 2;
 
 /** Livro com capa articulada e folhas soltas. `setOpen(0..1)` controla a abertura. */

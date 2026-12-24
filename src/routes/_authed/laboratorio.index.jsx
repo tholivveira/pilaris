@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Activity, ArrowLeftRight, Box, Building2, MoveRight, PenTool, Ruler, Sigma, Square } from "lucide-react";
 import GlassCard from "@/components/glass/GlassCard";
+import { LAB_GROUPS } from "@/lib/navigation";
 
 export const Route = createFileRoute("/_authed/laboratorio/")({
   head: () => ({
@@ -15,63 +15,6 @@ export const Route = createFileRoute("/_authed/laboratorio/")({
   }),
   component: LaboratorioPage,
 });
-
-const CALCULATORS = [
-  {
-    to: "/laboratorio/viga",
-    title: "Viga biapoiada",
-    hint: "Reações, cortante, momento e flecha",
-    icon: Ruler,
-  },
-  {
-    to: "/laboratorio/balanco",
-    title: "Viga em balanço",
-    hint: "Momento no engaste e flecha na ponta",
-    icon: MoveRight,
-  },
-  {
-    to: "/laboratorio/secao",
-    title: "Seção transversal",
-    hint: "Área, inércia, módulo e raio de giração",
-    icon: Square,
-  },
-  {
-    to: "/laboratorio/pilar",
-    title: "Pilar de concreto",
-    hint: "Armadura sob compressão centrada",
-    icon: Building2,
-  },
-  {
-    to: "/laboratorio/conversor",
-    title: "Conversor de unidades",
-    hint: "Força, tensão, momento, carga e mais",
-    icon: ArrowLeftRight,
-  },
-  {
-    to: "/laboratorio/elementos",
-    title: "Elementos 3D",
-    hint: "Pilar, viga e laje em escala real",
-    icon: Box,
-  },
-  {
-    to: "/laboratorio/formulario",
-    title: "Formulário",
-    hint: "Fórmulas de vigas, tensões e NBR",
-    icon: Sigma,
-  },
-  {
-    to: "/laboratorio/simulacao",
-    title: "Simulações de carregamento",
-    hint: "Deformada, momento e cortante ao vivo",
-    icon: Activity,
-  },
-  {
-    to: "/laboratorio/editor",
-    title: "Editor de estruturas",
-    hint: "Planta por eixos, carga por pilar",
-    icon: PenTool,
-  },
-];
 
 function LaboratorioPage() {
   return (
@@ -96,28 +39,29 @@ function LaboratorioPage() {
         </div>
       </GlassCard>
 
-      <section>
-        <h2 className="mb-3 font-heading text-[17px] font-extrabold tracking-[-0.02em] text-ink">Calculadoras</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {CALCULATORS.map(({ to, title, hint, icon: Icon }) => (
-            <GlassCard
-              key={to}
-              as={Link}
-              to={to}
-              className="group flex min-h-[118px] flex-col justify-between p-4 transition-transform duration-200 hover:scale-[1.01]"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-[14px] border border-ink/10 bg-ink/5 text-brand">
-                <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
-              </span>
-              <span>
-                <span className="block font-heading text-[14.5px] font-bold tracking-[-0.01em] text-ink">{title}</span>
-                <span className="mt-0.5 block text-[11.5px] text-ink-muted">{hint}</span>
-              </span>
-            </GlassCard>
-          ))}
-        </div>
-      </section>
-
+      {LAB_GROUPS.map((group) => (
+        <section key={group.title}>
+          <h2 className="mb-3 font-heading text-[17px] font-extrabold tracking-[-0.02em] text-ink">{group.title}</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {group.tools.map(({ to, label, hint, icon: Icon }) => (
+              <GlassCard
+                key={to}
+                as={Link}
+                to={to}
+                className="group flex min-h-[118px] flex-col justify-between p-4 transition-transform duration-200 hover:scale-[1.01]"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-[14px] border border-ink/10 bg-ink/5 text-brand">
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
+                </span>
+                <span>
+                  <span className="block font-heading text-[14.5px] font-bold tracking-[-0.01em] text-ink">{label}</span>
+                  <span className="mt-0.5 block text-[11.5px] text-ink-muted">{hint}</span>
+                </span>
+              </GlassCard>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }
