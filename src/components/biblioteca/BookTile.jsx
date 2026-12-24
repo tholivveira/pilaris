@@ -20,7 +20,7 @@ export default function BookTile({ book, page }) {
           className="bookcase-book"
           compact
         />
-        <span className="bookcase-label mt-[14px] line-clamp-2 w-full px-1 pt-2 text-center font-heading text-[11.5px] font-bold leading-snug text-ink">
+        <span className="bookcase-label mt-[14px] line-clamp-2 w-full px-1 pt-2.5 text-center font-heading text-[11.5px] font-bold leading-snug text-ink">
           {book.title}
         </span>
       </Link>

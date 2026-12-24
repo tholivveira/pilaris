@@ -131,7 +131,7 @@ export async function buildPerformance(model, { values = DEFAULT_LOADS, damping 
             ? [
                 load.label, settings(load, params), fmt(sim.maxUtil * 100, 0), sim.critical ? names.get(sim.critical.member) : "-", fmt(sim.peakMm, 2),
                 sim.amplification === null ? "-" : fmt(sim.amplification, 2),
-                sim.capacity === null ? "-" : `${fmt(sim.capacity * params.amp, 1)} ${load.amp.unit}`,
+                sim.capacity === null ? "-" : `${fmt(sim.capacity * params.amp, 2)} ${load.amp.unit}`,
                 sim.maxUtil > 1 ? "Não resiste" : "Resiste",
               ]
             : [load.label, settings(load, params), "-", "-", "-", "-", "-", "Não simulada"],
