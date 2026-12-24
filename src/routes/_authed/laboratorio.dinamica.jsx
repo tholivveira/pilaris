@@ -11,6 +11,7 @@ import DynamicStage from "@/components/laboratorio/dinamica/DynamicStage";
 import LoadPanel from "@/components/laboratorio/dinamica/LoadPanel";
 import TimeChart from "@/components/laboratorio/dinamica/TimeChart";
 import PresetPicker from "@/components/laboratorio/estrutura/PresetPicker";
+import ProjectExports from "@/components/laboratorio/estrutura/ProjectExports";
 import { Slider } from "@/components/ui/slider";
 import { usePlayback } from "@/hooks/use-playback";
 import { useStructure } from "@/hooks/use-structure";
@@ -18,6 +19,7 @@ import { fmt } from "@/lib/calculos";
 import { simulateDynamics } from "@/lib/frame/dynamics";
 import { DYNAMIC_LOADS, targetMember } from "@/lib/frame/excitation";
 import { memberNames } from "@/lib/frame/model";
+import { DEFAULT_LOADS } from "@/lib/frame/performance";
 import { analyze } from "@/lib/frame/static";
 
 export const Route = createFileRoute("/_authed/laboratorio/dinamica")({
@@ -35,14 +37,11 @@ const SPEEDS = [
   { id: 0.25, label: "Lento" },
   { id: 0.05, label: "Muito lento" },
 ];
-const defaults = Object.fromEntries(
-  DYNAMIC_LOADS.map(({ id, amp, extra }) => [id, { amp: amp.value, extra: extra?.value }]),
-);
 
 function DinamicaPage() {
   const { model, change } = useStructure();
   const [type, setType] = useState("harmonica");
-  const [values, setValues] = useState(defaults);
+  const [values, setValues] = useState(DEFAULT_LOADS);
   const [picked, setPicked] = useState(null);
   const [damping, setDamping] = useState(5);
   const [realistic, setRealistic] = useState(true);
@@ -142,8 +141,16 @@ function DinamicaPage() {
 
       {sim.ok ? (
         <GlassCard radius="lg" className="p-5">
-          <DynamicResults sim={sim} names={names} load={load} params={params} damping={damping} realistic={realistic} onApplyLimit={(amp) => setParams({ ...params, amp })} />
+          <DynamicResults sim={sim} names={names} load={load} params={params} realistic={realistic} onApplyLimit={(amp) => setParams({ ...params, amp })} />
         </GlassCard>
+      ) : null}
+
+      {sim.ok ? (
+        <ProjectExports
+          model={model}
+          onName={(name) => change((current) => ({ ...current, name }), "name")}
+          simulation={{ values, damping, realistic, target }}
+        />
       ) : null}
     </CalcPage>
   );

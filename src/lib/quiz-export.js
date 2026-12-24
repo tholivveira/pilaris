@@ -53,10 +53,10 @@ export function exportResultPdf({ quiz, result, questions }) {
     blocks: [
       {
         heading: "Resumo",
-        rows: [
-          ["Aproveitamento", `${result.score}%`],
-          ["Acertos", `${result.correct_count} de ${result.total}`],
-          ["Tempo", formatDuration(result.duration_sec)],
+        kpis: [
+          { label: "Aproveitamento", value: String(result.score), unit: "%" },
+          { label: "Acertos", value: String(result.correct_count), unit: `de ${result.total}` },
+          { label: "Tempo", value: formatDuration(result.duration_sec) },
         ],
       },
       ...answerRows(result, questions).map((row) => ({
@@ -99,20 +99,26 @@ export function exportHistoryPdf(attempts) {
     blocks: [
       {
         heading: "Resumo",
-        rows: [
-          ["Tentativas", String(attempts.length)],
-          ["Média", `${average}%`],
-          ["Melhor nota", `${Math.max(...attempts.map((item) => item.score))}%`],
+        kpis: [
+          { label: "Tentativas", value: String(attempts.length) },
+          { label: "Média", value: String(average), unit: "%" },
+          { label: "Melhor nota", value: String(Math.max(...attempts.map((item) => item.score))), unit: "%" },
         ],
       },
-      ...attempts.map((item) => ({
-        heading: item.quiz_title,
-        rows: [
-          ["Data", formatDate(item.finished_at)],
-          ["Nota", `${item.score}% (${item.correct_count} de ${item.total})`],
-          ["Tempo", formatDuration(item.duration_sec)],
-        ],
-      })),
+      {
+        heading: "Tentativas",
+        table: {
+          head: ["Simulado", "Data", "Tempo", "Acertos", "Nota"],
+          widths: [3, 1.5, 1.1, 1, 0.8],
+          rows: attempts.map((item) => [
+            item.quiz_title,
+            formatDate(item.finished_at),
+            formatDuration(item.duration_sec),
+            `${item.correct_count} de ${item.total}`,
+            `${item.score}%`,
+          ]),
+        },
+      },
     ],
   });
 }

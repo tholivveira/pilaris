@@ -7,10 +7,8 @@ import { formatMinutes } from "@/lib/study-metrics";
 const shortDate = (value) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+  return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
 };
-
-const trim = (text, max = 46) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 
 export default function PerformanceReportButton({ stats, name }) {
   const [busy, setBusy] = useState(false);
@@ -22,30 +20,46 @@ export default function PerformanceReportButton({ stats, name }) {
       const blocks = [
         {
           heading: "Resumo",
-          rows: [
-            ["Tempo total de estudo", formatMinutes(totals.minutes)],
-            ["Aulas concluídas", `${totals.lessons_done} de ${totals.lessons_total}`],
-            ["Simulados finalizados", String(totals.attempts)],
-            ["Média nos simulados", totals.avg_score === null ? "—" : `${totals.avg_score}%`],
+          kpis: [
+            { label: "Tempo total de estudo", value: formatMinutes(totals.minutes) },
+            { label: "Aulas concluídas", value: String(totals.lessons_done), unit: `de ${totals.lessons_total}` },
+            { label: "Simulados finalizados", value: String(totals.attempts) },
+            { label: "Média nos simulados", value: totals.avg_score === null ? "-" : String(totals.avg_score), unit: totals.avg_score === null ? "" : "%" },
           ],
         },
         {
-          heading: "Simulados · ordem decrescente de nota",
-          rows: attempts.length
-            ? attempts.map((attempt) => [
-                `${trim(attempt.quiz_title)} · ${shortDate(attempt.finished_at)}`,
-                `${attempt.score}% · ${attempt.correct_count}/${attempt.total}`,
-              ])
-            : [["Nenhum simulado finalizado", "—"]],
+          heading: "Simulados, da maior para a menor nota",
+          ...(attempts.length
+            ? {
+                table: {
+                  head: ["Simulado", "Data", "Acertos", "Nota"],
+                  widths: [3.4, 1, 1, 0.8],
+                  rows: attempts.map((attempt) => [
+                    attempt.quiz_title,
+                    shortDate(attempt.finished_at),
+                    `${attempt.correct_count} de ${attempt.total}`,
+                    `${attempt.score}%`,
+                  ]),
+                },
+              }
+            : { text: "Nenhum simulado finalizado." }),
         },
         {
-          heading: "Trilhas · ordem decrescente de progresso",
-          rows: tracks.length
-            ? tracks.map((track) => [
-                trim(track.title),
-                `${track.progress}% · ${track.completed}/${track.total} aulas · ${formatMinutes(track.minutes)}`,
-              ])
-            : [["Nenhuma trilha iniciada", "—"]],
+          heading: "Trilhas, do maior para o menor progresso",
+          ...(tracks.length
+            ? {
+                table: {
+                  head: ["Trilha", "Aulas", "Tempo", "Progresso"],
+                  widths: [3.4, 1, 1, 0.9],
+                  rows: tracks.map((track) => [
+                    track.title,
+                    `${track.completed} de ${track.total}`,
+                    formatMinutes(track.minutes),
+                    `${track.progress}%`,
+                  ]),
+                },
+              }
+            : { text: "Nenhuma trilha iniciada." }),
         },
       ];
 

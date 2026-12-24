@@ -326,7 +326,8 @@ export const listNotifications = createServerFn({ method: "GET" })
         return;
       }
       items.push({
-        id: `aula-${track.id}`,
+        // Inclui a aula: apagar este aviso não esconde o da próxima.
+        id: `aula-${track.id}-${remaining[0].id}`,
         kind: "lesson",
         title: `Continuar ${track.title}`,
         detail: `${plural(remaining.length, "aula restante", "aulas restantes")} · próxima: ${remaining[0].title}`,
@@ -361,10 +362,23 @@ export const listNotifications = createServerFn({ method: "GET" })
       });
     }
 
+    const dismissed = new Set(context.user.dismissed_notifications ?? []);
+    const visible = items.filter((item) => !dismissed.has(item.id));
+
     return {
-      items: items.slice(0, 8),
-      pending: items.filter((item) => item.kind === "lesson" || item.kind === "quiz").length,
+      items: visible.slice(0, 8),
+      ids: visible.map((item) => item.id),
+      pending: visible.filter((item) => item.kind === "lesson" || item.kind === "quiz").length,
     };
+  });
+
+export const dismissNotifications = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ ids: z.array(z.string().max(120)).min(1).max(200) }))
+  .handler(async ({ data, context }) => {
+    const all = new Set([...(context.user.dismissed_notifications ?? []), ...data.ids]);
+    await context.getBase44().auth.updateMe({ dismissed_notifications: [...all].slice(-500) });
+    return { ok: true };
   });
 
 /* ---------------- Painel (Início) ---------------- */

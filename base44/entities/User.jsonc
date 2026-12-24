@@ -1,4 +1,6 @@
 {
+  "name": "User",
+  "type": "object",
   "properties": {
     "role": {
       "type": "string",
@@ -7,11 +9,20 @@
         "admin",
         "user"
       ]
+    },
+    "photo_uri": {
+      "type": "string",
+      "description": "Foto de perfil, em armazenamento privado"
+    },
+    "dismissed_notifications": {
+      "type": "array",
+      "description": "Avisos que o usu\u00e1rio apagou",
+      "items": {
+        "type": "string"
+      }
     }
   },
   "required": [
     "role"
-  ],
-  "name": "User",
-  "type": "object"
+  ]
 }

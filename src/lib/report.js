@@ -1,21 +1,66 @@
-const MARGIN = 16;
-const PAGE_W = 210;
-const PAGE_H = 297;
-const CONTENT_W = PAGE_W - MARGIN * 2;
+import { CONTENT_W, PAGE, drawBlock } from "./pdf/blocks.js";
+import { pdfText } from "./pdf/text.js";
 
-// As fontes padrão do PDF só têm caracteres latinos: símbolos técnicos viram texto equivalente.
-const SYMBOLS = {
-  α: "alfa", β: "beta", γ: "gama", δ: "delta", ε: "epsilon", η: "eta", θ: "teta", λ: "lambda", μ: "µ", ν: "nu",
-  π: "pi", ρ: "rho", σ: "sigma", τ: "tau", φ: "phi", ϕ: "phi", ψ: "psi", ω: "omega", Δ: "Delta", Σ: "Soma", Φ: "Phi",
-  Ω: "Omega", "≤": "<=", "≥": ">=", "≠": "!=", "≈": "~", "≅": "~", "−": "-", "√": "raiz de ", "∞": "infinito",
-  "→": "->", "⇒": "=>", "∑": "Soma", "∫": "integral de ", "′": "'", "″": '"', "⁴": "^4", "⁵": "^5", "⁶": "^6", "⁻": "^-",
-};
-const pdfText = (value) =>
-  [...String(value).normalize("NFC")]
-    .map((char) => SYMBOLS[char] ?? (/[\n\u0020-\u007e\u00a0-\u00ff–—‘’“”•…€™]/.test(char) ? char : char.normalize("NFKD")))
-    .join("")
-    .replace(/[^\n\u0020-\u007e\u00a0-\u00ff–—‘’“”•…€™]/g, "");
+/** Faixa de abertura: marca, título, subtítulo e data. Devolve onde o conteúdo começa. */
+function opening(doc, { title, subtitle, meta }) {
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(20);
+  const titleLines = doc.splitTextToSize(pdfText(title), CONTENT_W);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  const subtitleLines = subtitle ? doc.splitTextToSize(pdfText(subtitle), CONTENT_W) : [];
+  const height = 30 + titleLines.length * 8 + subtitleLines.length * 4.6;
 
+  doc.setFillColor(13);
+  doc.rect(0, 0, PAGE.w, height, "F");
+  doc.setTextColor(255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9);
+  doc.setCharSpace(1);
+  doc.text("PILARIS", PAGE.margin, 13);
+  doc.setCharSpace(0);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(185);
+  const stamp = new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+  doc.text(pdfText(`${meta} · ${stamp}`), PAGE.w - PAGE.margin, 13, { align: "right" });
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(20);
+  doc.setTextColor(255);
+  doc.text(titleLines, PAGE.margin, 27);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.setTextColor(200);
+  if (subtitleLines.length) doc.text(subtitleLines, PAGE.margin, 27 + titleLines.length * 8 - 1);
+  return height + 12;
+}
+
+function pageFrames(doc, { title, footer }) {
+  const pages = doc.getNumberOfPages();
+  for (let page = 1; page <= pages; page += 1) {
+    doc.setPage(page);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
+    doc.setTextColor(135);
+    doc.setDrawColor(215);
+    doc.setLineWidth(0.2);
+    if (page > 1) {
+      doc.text("PILARIS", PAGE.margin, 11);
+      doc.text(pdfText(title), PAGE.w - PAGE.margin, 11, { align: "right" });
+      doc.line(PAGE.margin, 14, PAGE.w - PAGE.margin, 14);
+    }
+    doc.line(PAGE.margin, PAGE.h - 13, PAGE.w - PAGE.margin, PAGE.h - 13);
+    doc.text(pdfText(footer), PAGE.margin, PAGE.h - 8.5);
+    doc.text(`${page} de ${pages}`, PAGE.w - PAGE.margin, PAGE.h - 8.5, { align: "right" });
+  }
+}
+
+/**
+ * Gera e baixa um PDF. Cada bloco aceita `heading` e qualquer combinação de
+ * `kpis`, `figure`, `table`, `rows` (pares) e `text`.
+ */
 export async function downloadReport({
   title,
   subtitle,
@@ -23,101 +68,27 @@ export async function downloadReport({
   note = "",
   filename = "pilaris-relatorio",
   meta = "Laboratório de Engenharia",
-  footer = "Documento gerado no Pilaris — confira sempre as hipóteses adotadas.",
+  footer = "Documento gerado no Pilaris. Confira sempre as hipóteses adotadas.",
 }) {
   const { jsPDF } = await import("jspdf");
-  const doc = new jsPDF({ unit: "mm", format: "a4" });
-  let y = MARGIN + 4;
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(17);
-  doc.setTextColor(12, 12, 12);
-  doc.text(pdfText(title), MARGIN, y);
-
-  y += 7;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor(110, 110, 110);
-  if (subtitle) {
-    doc.text(doc.splitTextToSize(pdfText(subtitle), CONTENT_W), MARGIN, y);
-    y += 5;
-  }
-  const stamp = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  doc.text(`Pilaris · ${meta} · ${stamp}`, MARGIN, y);
-
-  y += 3;
-  doc.setDrawColor(205);
-  doc.setLineWidth(0.3);
-  doc.line(MARGIN, y, PAGE_W - MARGIN, y);
-  y += 9;
-
-  const ensure = (needed) => {
-    if (y + needed > PAGE_H - 16) {
+  const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
+  const ctx = {
+    doc,
+    y: opening(doc, { title, subtitle, meta }),
+    addPage() {
       doc.addPage();
-      y = MARGIN + 4;
-    }
+      ctx.y = PAGE.top;
+    },
+    /** Abre outra página se faltar espaço; devolve true quando abriu. */
+    ensure(needed) {
+      if (ctx.y + needed <= PAGE.h - PAGE.bottom) return false;
+      ctx.addPage();
+      return true;
+    },
   };
 
-  blocks.forEach((block) => {
-    ensure(18);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.5);
-    doc.setTextColor(95, 95, 95);
-    doc.setCharSpace(0.5);
-    doc.text(pdfText(block.heading).toUpperCase(), MARGIN, y);
-    doc.setCharSpace(0);
-    y += 3;
-    doc.setDrawColor(225);
-    doc.line(MARGIN, y, PAGE_W - MARGIN, y);
-    y += 6;
-
-    (block.rows || []).forEach(([label, value]) => {
-      ensure(8);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.setTextColor(108, 108, 108);
-      doc.text(pdfText(label), MARGIN, y);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(15, 15, 15);
-      doc.text(pdfText(value), PAGE_W - MARGIN, y, { align: "right" });
-      y += 5.8;
-    });
-
-    if (block.text) {
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
-      doc.setTextColor(95, 95, 95);
-      doc.splitTextToSize(pdfText(block.text), CONTENT_W).forEach((line) => {
-        ensure(6);
-        doc.text(line, MARGIN, y);
-        y += 4.8;
-      });
-    }
-
-    y += 5;
-  });
-
-  if (note) {
-    ensure(14);
-    doc.setFont("helvetica", "italic");
-    doc.setFontSize(8.5);
-    doc.setTextColor(120, 120, 120);
-    doc.splitTextToSize(pdfText(note), CONTENT_W).forEach((line) => {
-      ensure(6);
-      doc.text(line, MARGIN, y);
-      y += 4.6;
-    });
-  }
-
-  const pages = doc.getNumberOfPages();
-  for (let page = 1; page <= pages; page += 1) {
-    doc.setPage(page);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
-    doc.setTextColor(155, 155, 155);
-    doc.text(footer, MARGIN, PAGE_H - 10);
-    doc.text(`${page}/${pages}`, PAGE_W - MARGIN, PAGE_H - 10, { align: "right" });
-  }
-
+  blocks.forEach((block) => drawBlock(ctx, block));
+  if (note) drawBlock(ctx, { heading: "Observação", text: note });
+  pageFrames(doc, { title, footer });
   doc.save(`${filename}.pdf`);
 }

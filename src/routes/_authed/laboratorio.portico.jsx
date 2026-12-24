@@ -13,6 +13,7 @@ import EditorToolbar, { TOOLS } from "@/components/laboratorio/estrutura/EditorT
 import Inspector from "@/components/laboratorio/estrutura/Inspector";
 import LayerToggles from "@/components/laboratorio/estrutura/LayerToggles";
 import PresetPicker from "@/components/laboratorio/estrutura/PresetPicker";
+import ProjectExports from "@/components/laboratorio/estrutura/ProjectExports";
 import SectionProbe from "@/components/laboratorio/estrutura/SectionProbe";
 import { useStructure } from "@/hooks/use-structure";
 import { VIEW_MODES } from "@/lib/frame/modes";
@@ -124,6 +125,7 @@ function PorticoPage() {
       {result.ok ? (
         <>
           <EditorResults model={model} result={result} names={names} selected={selected} onSelect={setSelected} />
+          <ProjectExports model={model} onName={(name) => change((current) => ({ ...current, name }), "name")} />
           <div className="flex flex-wrap gap-3">
             <Link to="/laboratorio/dinamica" className={glassButton({ size: "lg", className: "w-full sm:w-auto" })}>
               <Waves className="h-4 w-4" strokeWidth={2} />

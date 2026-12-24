@@ -1,4 +1,5 @@
 import GlassCard from "@/components/glass/GlassCard";
+import ProfilePhoto from "@/components/perfil/ProfilePhoto";
 
 export default function IdentityCard({ user }) {
   const name = user?.full_name || user?.email?.split("@")[0] || "Estudante";
@@ -7,12 +8,7 @@ export default function IdentityCard({ user }) {
   return (
     <GlassCard radius="lg" className="p-5 sm:p-7">
       <div className="flex items-center gap-4">
-        <span
-          aria-hidden="true"
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand font-heading text-[22px] font-extrabold text-brand-ink"
-        >
-          {initial}
-        </span>
+        <ProfilePhoto initial={initial} />
         <div className="min-w-0">
           <h1 className="display-title truncate text-[24px] text-ink">{name}</h1>
           {user?.email ? <p className="mt-1 truncate text-[12.5px] text-ink-muted">{user.email}</p> : null}

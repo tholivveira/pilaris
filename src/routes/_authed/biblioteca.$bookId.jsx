@@ -3,23 +3,28 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen, Building2, CalendarDays, Layers, Tags } from "lucide-react";
 import GlassCard from "@/components/glass/GlassCard";
 import Chip from "@/components/glass/Chip";
+import ReadingMarker from "@/components/biblioteca/ReadingMarker";
 import ReadingPlan from "@/components/biblioteca/ReadingPlan";
+import { getReading } from "@/lib/reading-fns";
 import { getBook } from "@/lib/server-fns";
 
 const BookViewer = lazy(() => import("@/components/biblioteca/BookViewer"));
 
 export const Route = createFileRoute("/_authed/biblioteca/$bookId")({
   loader: async ({ params }) => {
-    const book = await getBook({ data: { id: params.bookId } });
+    const [book, saved] = await Promise.all([
+      getBook({ data: { id: params.bookId } }),
+      getReading({ data: { bookId: params.bookId } }),
+    ]);
     if (!book) throw notFound();
-    return book;
+    return { book, saved };
   },
-  head: ({ loaderData }) => ({ meta: [{ title: `${loaderData?.title ?? "Livro"} · Pilaris` }] }),
+  head: ({ loaderData }) => ({ meta: [{ title: `${loaderData?.book.title ?? "Livro"} · Pilaris` }] }),
   component: BookPage,
 });
 
 function BookPage() {
-  const book = Route.useLoaderData();
+  const { book, saved } = Route.useLoaderData();
 
   return (
     <div className="space-y-5">
@@ -47,6 +52,8 @@ function BookPage() {
           </div>
         </div>
       </GlassCard>
+
+      {book.pages ? <ReadingMarker key={book.id} bookId={book.id} pages={book.pages} saved={saved} /> : null}
 
       <GlassCard radius="lg" className="p-5 sm:p-7">
         <h2 className="font-heading text-[15px] font-extrabold tracking-[-0.01em] text-ink">Sobre o livro</h2>

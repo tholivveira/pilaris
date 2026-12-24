@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Bell, BookOpen, ChevronRight, FileCheck2, TrendingUp, Trophy } from "lucide-react";
+import { Bell, BookOpen, ChevronRight, FileCheck2, Trash2, TrendingUp, Trophy } from "lucide-react";
+import { toast } from "sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { listNotifications } from "@/lib/server-fns";
+import { dismissNotifications, listNotifications } from "@/lib/server-fns";
 
 const ICONS = {
   lesson: BookOpen,
@@ -20,6 +21,15 @@ export default function NotificationBell() {
     queryKey: ["notifications"],
     queryFn: () => fetchNotifications(),
     staleTime: 30_000,
+  });
+
+  const sendDismiss = useServerFn(dismissNotifications);
+  const dismiss = useMutation({
+    mutationFn: async (ids) => {
+      await sendDismiss({ data: { ids } });
+      await refetch();
+    },
+    onError: () => toast.error("Não foi possível apagar. Tente de novo."),
   });
 
   const items = data?.items ?? [];
@@ -59,6 +69,17 @@ export default function NotificationBell() {
           <p className="text-[11.5px] text-ink-muted">
             {pending ? `${pending} pendente${pending > 1 ? "s" : ""} no seu estudo` : "Tudo em dia por aqui"}
           </p>
+          {items.length ? (
+            <button
+              type="button"
+              disabled={dismiss.isPending}
+              onClick={() => dismiss.mutate(data.ids)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 self-start text-[12.5px] font-semibold text-ink-soft transition-colors hover:text-ink disabled:opacity-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
+              {dismiss.isPending ? "Apagando" : "Apagar todas"}
+            </button>
+          ) : null}
         </SheetHeader>
 
         <div className="max-h-[calc(100dvh-9rem)] overflow-y-auto px-2 py-2">
@@ -72,12 +93,12 @@ export default function NotificationBell() {
             items.map((item) => {
               const Icon = ICONS[item.kind] ?? Bell;
               return (
+                <div key={item.id} className="flex items-center">
                 <Link
-                  key={item.id}
                   to={item.to}
                   params={item.params}
                   onClick={() => setOpen(false)}
-                  className="flex items-start gap-3 rounded-[18px] p-3 transition-colors hover:bg-ink/5"
+                  className="flex min-w-0 flex-1 items-start gap-3 rounded-[18px] p-3 transition-colors hover:bg-ink/5"
                 >
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink/5 text-ink">
                     <Icon className="h-4 w-4" strokeWidth={1.8} />
@@ -86,8 +107,17 @@ export default function NotificationBell() {
                     <span className="block text-[12.5px] font-bold leading-snug text-ink">{item.title}</span>
                     <span className="mt-0.5 block text-[11.5px] leading-snug text-ink-muted">{item.detail}</span>
                   </span>
-                  <ChevronRight className="mt-2.5 h-4 w-4 shrink-0 text-ink-muted" strokeWidth={2} />
                 </Link>
+                <button
+                  type="button"
+                  aria-label={`Apagar aviso: ${item.title}`}
+                  disabled={dismiss.isPending}
+                  onClick={() => dismiss.mutate([item.id])}
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-ink/5 hover:text-ink disabled:opacity-50"
+                >
+                  <Trash2 className="h-4 w-4" strokeWidth={1.9} />
+                </button>
+                </div>
               );
             })
           ) : (

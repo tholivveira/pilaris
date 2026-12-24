@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import GlassCard from "@/components/glass/GlassCard";
 import Shelf from "@/components/biblioteca/Shelf";
-import BookTile from "@/components/biblioteca/BookTile";
 import BookSearch from "@/components/biblioteca/BookSearch";
+import { listReading } from "@/lib/reading-fns";
 import { listBooks } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/_authed/biblioteca/")({
   validateSearch: (search) => ({ q: typeof search.q === "string" && search.q ? search.q : undefined }),
   loaderDeps: ({ search }) => ({ q: search.q }),
-  loader: ({ deps }) => listBooks({ data: { q: deps.q } }),
+  loader: ({ deps }) => Promise.all([listBooks({ data: { q: deps.q } }), listReading()]),
   head: () => ({
     meta: [
       { title: "Biblioteca · Pilaris" },
@@ -28,7 +28,7 @@ function groupByShelf(books) {
 }
 
 function BibliotecaPage() {
-  const books = Route.useLoaderData();
+  const [books, reading] = Route.useLoaderData();
   const { q } = Route.useSearch();
   const shelves = groupByShelf(books);
 
@@ -46,31 +46,21 @@ function BibliotecaPage() {
       </GlassCard>
 
       {q ? (
-        <section>
-          <p className="px-1 text-[12px] text-ink-muted">
-            {books.length} resultado(s) para “{q}”
-          </p>
-          {books.length ? (
-            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
-              {books.map((book) => (
-                <BookTile key={book.id} book={book} />
-              ))}
-            </div>
-          ) : (
-            <p className="mt-8 text-center text-[13px] text-ink-muted">
-              Nenhum livro encontrado. Tente outro título, autor ou estante.
-            </p>
-          )}
-        </section>
-      ) : (
-        <div className="space-y-9">
-          {books.length ? null : (
-            <p className="py-8 text-center text-[13px] text-ink-muted">Nenhum livro cadastrado ainda.</p>
-          )}
+        <p className="px-1 text-[12px] text-ink-muted">
+          {books.length} resultado(s) para “{q}”
+        </p>
+      ) : null}
+
+      {books.length ? (
+        <div className="bookcase rise">
           {shelves.map((shelf) => (
-            <Shelf key={shelf.name} name={shelf.name} books={shelf.books} />
+            <Shelf key={shelf.name} name={shelf.name} books={shelf.books} reading={reading} />
           ))}
         </div>
+      ) : (
+        <p className="py-8 text-center text-[13px] text-ink-muted">
+          {q ? "Nenhum livro encontrado. Tente outro título, autor ou estante." : "Nenhum livro cadastrado ainda."}
+        </p>
       )}
     </div>
   );

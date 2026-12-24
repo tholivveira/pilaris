@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { RefreshCw } from "lucide-react";
+import { Bookmark, RefreshCw } from "lucide-react";
 import BookCover from "@/components/biblioteca/BookCover";
 
-export default function BookTile({ book }) {
+/** Livro em pé na prateleira, com a etiqueta na borda da tábua. */
+export default function BookTile({ book, page }) {
   const [flipped, setFlipped] = useState(false);
 
   return (
-    <div className="flex w-[112px] shrink-0 snap-start flex-col lg:w-auto">
-      <Link to="/biblioteca/$bookId" params={{ bookId: book.id }} className="block">
+    <div className="bookcase-slot">
+      <Link to="/biblioteca/$bookId" params={{ bookId: book.id }} className="flex min-h-0 flex-1 flex-col items-center justify-end">
         <BookCover
           title={book.title}
           author={book.author}
@@ -16,23 +17,31 @@ export default function BookTile({ book }) {
           pages={book.pages}
           summary={book.summary}
           flipped={flipped}
+          className="bookcase-book"
           compact
         />
-        <p className="mt-3.5 line-clamp-2 font-heading text-[12px] font-bold leading-snug tracking-[-0.01em] text-ink">
+        <span className="bookcase-label mt-[14px] line-clamp-2 w-full px-1 pt-2 text-center font-heading text-[11.5px] font-bold leading-snug text-ink">
           {book.title}
-        </p>
-        <p className="mt-0.5 truncate text-[10.5px] text-ink-muted">{book.author}</p>
+        </span>
       </Link>
-      <button
-        type="button"
-        onClick={() => setFlipped((value) => !value)}
-        aria-pressed={flipped}
-        aria-label={`Virar o livro ${book.title}`}
-        className="mt-auto inline-flex min-h-[40px] items-center gap-1.5 self-start text-[11px] font-semibold text-ink-soft transition-colors hover:text-ink"
-      >
-        <RefreshCw className="h-3 w-3" strokeWidth={2.2} />
-        {flipped ? "Ver capa" : "Ver verso"}
-      </button>
+      <div className="flex h-9 items-center justify-center gap-2 text-[11px] font-semibold text-ink-soft">
+        {page ? (
+          <span className="num inline-flex items-center gap-1 text-ink" title={`Você parou na página ${page}`}>
+            <Bookmark className="h-3 w-3 fill-current" strokeWidth={2} />
+            {page}
+          </span>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => setFlipped((value) => !value)}
+          aria-pressed={flipped}
+          aria-label={`Virar o livro ${book.title}`}
+          className="inline-flex h-9 items-center gap-1.5 px-1.5 transition-colors hover:text-ink"
+        >
+          <RefreshCw className="h-3 w-3" strokeWidth={2.2} />
+          {flipped ? "Capa" : "Verso"}
+        </button>
+      </div>
     </div>
   );
 }
