@@ -20,6 +20,10 @@ export const Route = createFileRoute("/_authed/laboratorio/elementos")({
 });
 
 const KIND_OPTIONS = ELEMENTS_3D.map(({ id, label }) => ({ id, label }));
+const VIEW_OPTIONS = [
+  { id: "concreto", label: "Concreto" },
+  { id: "armadura", label: "Armadura" },
+];
 
 function buildItems(kind, results) {
   const items = [
@@ -50,6 +54,7 @@ function ElementosPage() {
   const [kind, setKind] = useState("pilar");
   const [values, setValues] = useState(() => defaultsFor("pilar"));
   const [resetKey, setResetKey] = useState(0);
+  const [view, setView] = useState("concreto");
 
   const spec = ELEMENTS_3D.find((item) => item.id === kind) ?? ELEMENTS_3D[0];
 
@@ -98,7 +103,14 @@ function ElementosPage() {
     >
       <GlassCard radius="lg" className="overflow-hidden">
         <div className="relative">
-          <ElementViewer size={size} dark={resolvedTheme !== "light"} resetKey={resetKey} />
+          <ElementViewer
+            kind={kind}
+            size={size}
+            loaded={parseNum(values[spec.load.key]) > 0}
+            xray={view === "armadura"}
+            dark={resolvedTheme !== "light"}
+            resetKey={resetKey}
+          />
           <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-between p-3">
             <span className="rounded-full border border-ink/10 bg-glass px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-ink-muted backdrop-blur">
               Prévia em escala
@@ -115,6 +127,14 @@ function ElementosPage() {
               </GlassButton>
             </span>
           </div>
+        </div>
+        <div className="border-t border-ink/10 p-3">
+          <Segmented options={VIEW_OPTIONS} value={view} onChange={setView} />
+          {view === "armadura" ? (
+            <p className="mt-2 px-1 text-[11.5px] text-ink-muted">
+              Armadura ilustrativa: mostra a disposição típica das barras, sem dimensionamento.
+            </p>
+          ) : null}
         </div>
       </GlassCard>
 

@@ -1,9 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
 import GlassCard from "@/components/glass/GlassCard";
 import StatStrip from "@/components/glass/StatStrip";
 import QuizCard from "@/components/simulados/QuizCard";
-import { listQuizzes } from "@/lib/server-fns";
+import ExportButtons from "@/components/simulados/ExportButtons";
+import { exportHistoryCsv, exportHistoryPdf } from "@/lib/quiz-export";
+import { listMyAttempts, listQuizzes } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/_authed/cursos/simulados/")({
   loader: () => listQuizzes(),
@@ -21,6 +25,17 @@ export const Route = createFileRoute("/_authed/cursos/simulados/")({
 
 function SimuladosPage() {
   const quizzes = Route.useLoaderData();
+  const loadAttempts = useServerFn(listMyAttempts);
+
+  const exportHistory = async (format) => {
+    const attempts = await loadAttempts();
+    if (!attempts.length) {
+      toast.info("Você ainda não finalizou nenhum simulado.");
+      return;
+    }
+    if (format === "pdf") await exportHistoryPdf(attempts);
+    else exportHistoryCsv(attempts);
+  };
   const bestScores = quizzes.map((quiz) => quiz.best_score).filter((score) => score !== null);
   const questionCount = quizzes.reduce((total, quiz) => total + quiz.question_count, 0);
 
@@ -48,6 +63,12 @@ function SimuladosPage() {
         </p>
         <div className="mt-5 rounded-[18px] border border-ink/10 bg-ink/[0.04] py-3">
           <StatStrip stats={stats} />
+        </div>
+        <div className="mt-4">
+          <ExportButtons onExport={exportHistory} disabled={!bestScores.length} />
+          {bestScores.length ? null : (
+            <p className="mt-2 text-[11.5px] text-ink-muted">Finalize um simulado para exportar seu histórico.</p>
+          )}
         </div>
       </GlassCard>
 

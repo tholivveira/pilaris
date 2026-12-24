@@ -4,15 +4,14 @@ import GlassCard from "@/components/glass/GlassCard";
 import GlassButton from "@/components/glass/GlassButton";
 import { glassButton } from "@/components/glass/GlassButton";
 import StatStrip from "@/components/glass/StatStrip";
+import ExportButtons from "@/components/simulados/ExportButtons";
+import { exportResultCsv, exportResultPdf, formatDuration } from "@/lib/quiz-export";
 import { cn } from "@/lib/utils";
 
-function formatDuration(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const rest = seconds % 60;
-  return `${minutes}min ${String(rest).padStart(2, "0")}s`;
-}
+export default function QuizResult({ quiz, questions, result, onRestart }) {
+  const exportResult = (format) =>
+    format === "pdf" ? exportResultPdf({ quiz, result, questions }) : exportResultCsv({ quiz, result, questions });
 
-export default function QuizResult({ quiz, result, onRestart }) {
   const stats = [
     { value: `${result.score}%`, label: "aproveitamento" },
     { value: `${result.correct_count}/${result.total}`, label: "acertos" },
@@ -35,6 +34,9 @@ export default function QuizResult({ quiz, result, onRestart }) {
           <Link to="/cursos/simulados" className={cn(glassButton({ variant: "glass", size: "md" }), "w-full sm:w-auto")}>
             Voltar aos simulados
           </Link>
+        </div>
+        <div className="mt-4 border-t border-ink/10 pt-4">
+          <ExportButtons onExport={exportResult} />
         </div>
       </GlassCard>
 

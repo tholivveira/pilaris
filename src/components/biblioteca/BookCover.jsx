@@ -1,44 +1,75 @@
+import { useRef } from "react";
 import { cn } from "@/lib/utils";
+import { coverOf } from "@/lib/book-covers";
 
-const COVERS = {
-  noir: "border-white/15 bg-[linear-gradient(165deg,#19191c,#050506)] text-white",
-  graphite: "border-white/15 bg-[linear-gradient(165deg,#35353c,#151517)] text-white",
-  steel: "border-white/20 bg-[linear-gradient(165deg,#6d6d75,#2b2b30)] text-white",
-  paper: "border-black/10 bg-[linear-gradient(165deg,#fbfaf7,#e4e1da)] text-[#15151a]",
-  sand: "border-black/10 bg-[linear-gradient(165deg,#ece6d9,#cec4b0)] text-[#1b1b1e]",
-};
+const PAPER = "#fbf9f4 0px, #fbf9f4 1px, #d3cdc0 2px";
 
-export default function BookCover({ title, author, style = "noir", className, compact = false }) {
+/** Livro como volume real em CSS 3D: capa, lombada, miolo e contracapa. Inclina com o cursor. */
+export default function BookCover({ title, author, style = "noir", pages, className, compact = false }) {
+  const bookRef = useRef(null);
+  const cover = coverOf(style);
+  const depth = Math.min(24, Math.max(10, Math.round((pages || 420) / 32)));
+  const board = { backgroundImage: `linear-gradient(165deg, ${cover.from}, ${cover.to})`, color: cover.ink };
+
+  const tilt = (event) => {
+    if (event.pointerType === "touch") return;
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width;
+    const y = (event.clientY - box.top) / box.height;
+    bookRef.current.style.setProperty("--ry", `${38 - x * 62}deg`);
+    bookRef.current.style.setProperty("--rx", `${-12 + y * 18}deg`);
+  };
+  const rest = () => {
+    bookRef.current.style.removeProperty("--ry");
+    bookRef.current.style.removeProperty("--rx");
+  };
+
   return (
-    <div className={cn("group/book [perspective:1200px]", className)}>
-      <div
-        className={cn(
-          "relative aspect-[2/3] w-full [transform-origin:left_center] [transform-style:preserve-3d] transition-transform duration-500 ease-out group-hover/book:[transform:rotateY(4deg)_rotateX(0deg)_translateZ(8px)]",
-          compact ? "[transform:rotateY(9deg)]" : "[transform:rotateY(15deg)_rotateX(2deg)]",
-        )}
-      >
+    <div className={cn("[perspective:900px]", className)} onPointerMove={tilt} onPointerLeave={rest}>
+      <div ref={bookRef} className="book3d relative aspect-[2/3] w-full">
         <div
           aria-hidden="true"
-          className="absolute inset-y-[1.5%] left-[2%] right-[-5px] rounded-r-[4px] bg-[repeating-linear-gradient(90deg,#fbf9f4_0px,#fbf9f4_1px,#d6d0c4_2px)] shadow-[3px_5px_0_-1px_rgba(0,0,0,0.16)]"
+          className="absolute inset-0 rounded-[3px] shadow-[0_22px_30px_-10px_rgba(0,0,0,0.6)]"
+          style={{ ...board, transform: `translateZ(${-depth / 2}px) rotateY(180deg)` }}
         />
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-[1.5%] right-[2px]"
+          style={{
+            width: depth,
+            backgroundImage: `repeating-linear-gradient(90deg, ${PAPER})`,
+            transform: "translateX(50%) rotateY(90deg)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-[2px] top-[2px]"
+          style={{
+            height: depth,
+            backgroundImage: `repeating-linear-gradient(0deg, ${PAPER})`,
+            transform: "translateY(-50%) rotateX(90deg)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 flex items-center justify-center overflow-hidden"
+          style={{ ...board, width: depth, transform: "translateX(-50%) rotateY(-90deg)" }}
+        >
+          <span className="absolute inset-0 bg-gradient-to-r from-black/45 via-white/10 to-black/30" />
+          <span className="relative max-h-[86%] truncate font-serif text-[7px] font-semibold [writing-mode:vertical-rl]">
+            {title}
+          </span>
+        </div>
 
         <div
-          className={cn(
-            "absolute inset-0 overflow-hidden rounded-[4px] border shadow-[0_18px_34px_-20px_rgba(0,0,0,0.8)]",
-            COVERS[style] ?? COVERS.noir,
-          )}
+          className="absolute inset-0 overflow-hidden rounded-r-[3px]"
+          style={{ ...board, transform: `translateZ(${depth / 2}px)` }}
         >
-          <div
-            aria-hidden="true"
-            className="absolute inset-y-0 left-0 w-[9px] bg-gradient-to-r from-black/55 via-black/20 to-transparent"
-          />
-          <div aria-hidden="true" className="absolute inset-y-0 left-[9px] w-px bg-current opacity-25" />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.26),transparent_36%,transparent_74%,rgba(255,255,255,0.07))] mix-blend-overlay"
-          />
+          <div aria-hidden="true" className="absolute inset-y-0 left-0 w-[8px] bg-gradient-to-r from-black/40 to-transparent" />
+          <div aria-hidden="true" className="absolute inset-y-0 left-[8px] w-px bg-current opacity-20" />
+          <div aria-hidden="true" className="book3d-sheen absolute inset-0" />
 
-          <div className={cn("relative flex h-full flex-col pl-[16px] pr-2", compact ? "py-2" : "py-3")}>
+          <div className={cn("relative flex h-full flex-col pl-[15px] pr-2", compact ? "py-2" : "py-3")}>
             <p className="text-[6px] font-bold uppercase tracking-[0.26em] opacity-55">Pilaris</p>
             <p
               className={cn(

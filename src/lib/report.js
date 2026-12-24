@@ -3,6 +3,19 @@ const PAGE_W = 210;
 const PAGE_H = 297;
 const CONTENT_W = PAGE_W - MARGIN * 2;
 
+// As fontes padrão do PDF só têm caracteres latinos: símbolos técnicos viram texto equivalente.
+const SYMBOLS = {
+  α: "alfa", β: "beta", γ: "gama", δ: "delta", ε: "epsilon", η: "eta", θ: "teta", λ: "lambda", μ: "µ", ν: "nu",
+  π: "pi", ρ: "rho", σ: "sigma", τ: "tau", φ: "phi", ϕ: "phi", ψ: "psi", ω: "omega", Δ: "Delta", Σ: "Soma", Φ: "Phi",
+  Ω: "Omega", "≤": "<=", "≥": ">=", "≠": "!=", "≈": "~", "≅": "~", "−": "-", "√": "raiz de ", "∞": "infinito",
+  "→": "->", "⇒": "=>", "∑": "Soma", "∫": "integral de ", "′": "'", "″": '"', "⁴": "^4", "⁵": "^5", "⁶": "^6", "⁻": "^-",
+};
+const pdfText = (value) =>
+  [...String(value).normalize("NFC")]
+    .map((char) => SYMBOLS[char] ?? (/[\n\u0020-\u007e\u00a0-\u00ff–—‘’“”•…€™]/.test(char) ? char : char.normalize("NFKD")))
+    .join("")
+    .replace(/[^\n\u0020-\u007e\u00a0-\u00ff–—‘’“”•…€™]/g, "");
+
 export async function downloadReport({
   title,
   subtitle,
@@ -19,14 +32,14 @@ export async function downloadReport({
   doc.setFont("helvetica", "bold");
   doc.setFontSize(17);
   doc.setTextColor(12, 12, 12);
-  doc.text(title, MARGIN, y);
+  doc.text(pdfText(title), MARGIN, y);
 
   y += 7;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.setTextColor(110, 110, 110);
   if (subtitle) {
-    doc.text(doc.splitTextToSize(subtitle, CONTENT_W), MARGIN, y);
+    doc.text(doc.splitTextToSize(pdfText(subtitle), CONTENT_W), MARGIN, y);
     y += 5;
   }
   const stamp = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
@@ -51,7 +64,7 @@ export async function downloadReport({
     doc.setFontSize(8.5);
     doc.setTextColor(95, 95, 95);
     doc.setCharSpace(0.5);
-    doc.text(String(block.heading).toUpperCase(), MARGIN, y);
+    doc.text(pdfText(block.heading).toUpperCase(), MARGIN, y);
     doc.setCharSpace(0);
     y += 3;
     doc.setDrawColor(225);
@@ -63,10 +76,10 @@ export async function downloadReport({
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
       doc.setTextColor(108, 108, 108);
-      doc.text(String(label), MARGIN, y);
+      doc.text(pdfText(label), MARGIN, y);
       doc.setFont("helvetica", "bold");
       doc.setTextColor(15, 15, 15);
-      doc.text(String(value), PAGE_W - MARGIN, y, { align: "right" });
+      doc.text(pdfText(value), PAGE_W - MARGIN, y, { align: "right" });
       y += 5.8;
     });
 
@@ -74,7 +87,7 @@ export async function downloadReport({
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
       doc.setTextColor(95, 95, 95);
-      doc.splitTextToSize(block.text, CONTENT_W).forEach((line) => {
+      doc.splitTextToSize(pdfText(block.text), CONTENT_W).forEach((line) => {
         ensure(6);
         doc.text(line, MARGIN, y);
         y += 4.8;
@@ -89,7 +102,7 @@ export async function downloadReport({
     doc.setFont("helvetica", "italic");
     doc.setFontSize(8.5);
     doc.setTextColor(120, 120, 120);
-    doc.splitTextToSize(note, CONTENT_W).forEach((line) => {
+    doc.splitTextToSize(pdfText(note), CONTENT_W).forEach((line) => {
       ensure(6);
       doc.text(line, MARGIN, y);
       y += 4.6;

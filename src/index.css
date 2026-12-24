@@ -52,6 +52,9 @@
     --glass-sheen: rgba(255, 255, 255, 0.94);
     --glass-edge: rgba(255, 255, 255, 0.62);
     --glass-inner: rgba(255, 255, 255, 0.8);
+    --glass-lens: rgba(255, 255, 255, 0.74);
+    --glass-rim: rgba(0, 0, 0, 0.3);
+    --glass-spot: rgba(255, 255, 255, 0.4);
     --glass-shadow: 0 28px 56px -32px rgba(15, 15, 20, 0.26), 0 2px 8px -5px rgba(15, 15, 20, 0.14);
     --grid-line: rgba(0, 0, 0, 0.05);
 
@@ -118,6 +121,9 @@
     --glass-sheen: rgba(255, 255, 255, 0.13);
     --glass-edge: rgba(255, 255, 255, 0.16);
     --glass-inner: rgba(255, 255, 255, 0.16);
+    --glass-lens: rgba(16, 16, 19, 0.76);
+    --glass-rim: rgba(255, 255, 255, 0.75);
+    --glass-spot: rgba(255, 255, 255, 0.07);
     --glass-shadow: 0 34px 68px -34px rgba(0, 0, 0, 0.95), 0 3px 12px -5px rgba(0, 0, 0, 0.65);
     --grid-line: rgba(255, 255, 255, 0.05);
 
@@ -155,6 +161,8 @@
 @layer components {
   /* ---- Liquid Glass ---- */
   .glass {
+    --mx: 50%;
+    --my: -60px;
     position: relative;
     background-color: var(--glass-bg);
     background-image:
@@ -167,6 +175,8 @@
       inset 0 1px 0 var(--glass-inner),
       inset 0 -1px 0 rgba(255, 255, 255, 0.05),
       inset 0 0 28px -14px rgba(255, 255, 255, 0.4),
+      inset 10px 12px 22px -20px var(--glass-inner),
+      inset -10px -12px 22px -20px var(--glass-inner),
       var(--glass-shadow);
     transition: background-color 0.3s ease, box-shadow 0.3s ease;
   }
@@ -177,13 +187,15 @@
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(
-      142deg,
-      var(--glass-border) 0%,
-      rgba(255, 255, 255, 0.1) 38%,
-      rgba(255, 255, 255, 0) 64%,
-      var(--glass-edge) 100%
-    );
+    background:
+      radial-gradient(180px circle at var(--mx) var(--my), var(--glass-rim), transparent 72%),
+      linear-gradient(
+        142deg,
+        var(--glass-border) 0%,
+        rgba(255, 255, 255, 0.1) 38%,
+        rgba(255, 255, 255, 0) 64%,
+        var(--glass-edge) 100%
+      );
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
@@ -191,8 +203,69 @@
     pointer-events: none;
   }
 
+  /* Reflexo especular que acompanha o cursor */
+  .glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(260px circle at var(--mx) var(--my), var(--glass-spot), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .glass:hover::after {
+      opacity: 1;
+    }
+  }
+
   .glass-strong {
     background-color: var(--glass-bg-strong);
+  }
+
+  /* Refração: o conteúdo se curva ao passar por trás das barras */
+  .glass-lens {
+    background-color: var(--glass-lens);
+  }
+
+  [data-refract="on"] .glass-lens {
+    backdrop-filter: url(#liquid-lens) blur(9px) saturate(180%);
+  }
+
+  [data-glass="off"] .glass::after {
+    display: none;
+  }
+
+  /* ---- Livro 3D ---- */
+  .book3d {
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, -5deg)) rotateY(var(--ry, 26deg));
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .book3d > * {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  .book3d-sheen {
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0.24), transparent 38%, transparent 72%, rgba(255, 255, 255, 0.08));
+  }
+
+  /* ---- Combustível da meta diária ---- */
+  .fuel-liquid {
+    background: linear-gradient(180deg, hsl(var(--brand2)), hsl(var(--brand2) / 0.55));
+  }
+
+  .fuel-liquid::before {
+    content: "";
+    position: absolute;
+    inset: -3px -40px auto;
+    height: 6px;
+    background: radial-gradient(ellipse 10px 4px at 50% 50%, hsl(var(--brand2)) 96%, transparent) 0 0 / 20px 6px repeat-x;
+    animation: fuel-wave 1.6s linear infinite;
   }
 
   /* Glass off — solid surfaces, no blur */
@@ -203,8 +276,17 @@
     background-image: none;
   }
 
+  [data-glass="off"] .glass.glass-lens {
+    backdrop-filter: none;
+  }
+
   @media (prefers-reduced-transparency: reduce) {
-    .glass {
+    .glass::after {
+      display: none;
+    }
+
+    .glass,
+    [data-refract="on"] .glass-lens {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
       background-color: hsl(var(--surface-solid));
@@ -330,6 +412,25 @@
 
 .rise {
   animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fuel-wave {
+  to {
+    transform: translateX(20px);
+  }
+}
+
+@keyframes glass-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(60px, -70px, 0) scale(1.18);
+  }
+}
+
+.glass-drift {
+  animation: glass-drift 26s ease-in-out infinite alternate;
 }
 
 @keyframes flame-flicker {

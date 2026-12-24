@@ -1,9 +1,11 @@
+import { Suspense, lazy } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen, Building2, CalendarDays, Layers, Tags } from "lucide-react";
 import GlassCard from "@/components/glass/GlassCard";
 import Chip from "@/components/glass/Chip";
-import BookCover from "@/components/biblioteca/BookCover";
 import { getBook } from "@/lib/server-fns";
+
+const BookViewer = lazy(() => import("@/components/biblioteca/BookViewer"));
 
 export const Route = createFileRoute("/_authed/biblioteca/$bookId")({
   loader: async ({ params }) => {
@@ -29,14 +31,11 @@ function BookPage() {
       </Link>
 
       <GlassCard radius="lg" className="p-5 sm:p-7">
-        <div className="flex gap-4 sm:gap-6">
-          <BookCover
-            title={book.title}
-            author={book.author}
-            style={book.cover_style}
-            className="w-[112px] shrink-0 sm:w-[168px]"
-          />
-          <div className="min-w-0 flex-1">
+        <div className="grid items-center gap-5 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:gap-7">
+          <Suspense fallback={<div className="h-[392px] sm:h-[472px]" />}>
+            <BookViewer book={book} />
+          </Suspense>
+          <div className="min-w-0">
             <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-ink-muted">{book.shelf}</p>
             <h1 className="display-title mt-2 text-[22px] leading-[1.12] text-ink sm:text-[30px]">{book.title}</h1>
             <p className="mt-2 text-[13px] text-ink-soft">{book.author}</p>

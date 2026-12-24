@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import LiquidGlassEffects from "@/components/glass/LiquidGlassEffects";
 import AppBackdrop from "@/components/layout/AppBackdrop";
 import GlassHeader from "@/components/layout/GlassHeader";
 import GlassTabBar from "@/components/layout/GlassTabBar";
@@ -12,6 +13,7 @@ export default function AppShell({ children }) {
   return (
     <div className="relative min-h-dvh">
       <AppBackdrop />
+      <LiquidGlassEffects />
       <div
         className={cn(
           "relative mx-auto flex w-full gap-6 px-4 pb-32 pt-3 lg:px-8 lg:pb-10 lg:pt-6",

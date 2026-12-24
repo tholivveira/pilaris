@@ -27,7 +27,7 @@ export default function GlassTabBar() {
       aria-label="Navegação principal"
       className="fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] z-40 mx-auto w-[calc(100%-1.5rem)] max-w-[420px] px-0 lg:hidden"
     >
-      <div className="glass flex items-center gap-0.5 rounded-full p-1.5">
+      <div className="glass glass-lens flex items-center gap-0.5 rounded-full p-1.5">
         {NAV_ITEMS.map((item) => {
           const active = isNavActive(pathname, item.to);
           const Icon = item.icon;

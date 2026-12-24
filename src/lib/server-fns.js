@@ -263,6 +263,33 @@ export const submitQuiz = createServerFn({ method: "POST" })
     return { score, correct_count, total, duration_sec: data.durationSec, results };
   });
 
+// Tentativas do próprio aluno, para exportação (administradores também recebem só as suas).
+export const listMyAttempts = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44();
+    const [page, quizzes, tracks] = await Promise.all([
+      base44.entities.QuizAttempt.filter({ created_by_id: context.user.id }, { sort: "-finished_at", limit: 500 }),
+      base44.entities.Quiz.list("order", 200),
+      base44.entities.Track.list("order", 50),
+    ]);
+    const quizById = new Map(quizzes.map((quiz) => [quiz.id, quiz]));
+    const trackNames = new Map(tracks.map((track) => [track.id, track.title]));
+
+    return page.items.map((attempt) => {
+      const quiz = quizById.get(attempt.quiz_id);
+      return {
+        quiz_title: quiz?.title ?? "Simulado",
+        track_title: trackNames.get(quiz?.track_id) ?? "",
+        score: attempt.score,
+        correct_count: attempt.correct_count,
+        total: attempt.total,
+        duration_sec: attempt.duration_sec ?? 0,
+        finished_at: attempt.finished_at ?? null,
+      };
+    });
+  });
+
 /* ---------------- Notificações ---------------- */
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;

@@ -8,8 +8,12 @@ export default function AppBackdrop() {
         style={{ background: "radial-gradient(circle, var(--brand-glow), transparent 68%)" }}
       />
       <div
-        className="absolute -right-28 top-[38%] h-[380px] w-[380px] rounded-full blur-[120px]"
+        className="glass-drift absolute -right-28 top-[38%] h-[380px] w-[380px] rounded-full blur-[120px]"
         style={{ background: "radial-gradient(circle, var(--brand2-glow), transparent 70%)" }}
+      />
+      <div
+        className="glass-drift absolute -left-32 bottom-[4%] h-[440px] w-[440px] rounded-full blur-[110px] [animation-delay:-13s]"
+        style={{ background: "radial-gradient(circle, var(--brand-glow), transparent 70%)" }}
       />
       <div
         className="absolute inset-x-0 top-0 h-[440px]"

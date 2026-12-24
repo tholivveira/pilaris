@@ -8,7 +8,7 @@ export default function Shelf({ name, books }) {
         <p className="num text-[10px] uppercase tracking-[0.16em] text-ink-muted">{books.length} títulos</p>
       </div>
 
-      <div className="-mx-1 flex snap-x gap-3.5 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible">
+      <div className="-mx-1 flex snap-x gap-6 overflow-x-auto px-3 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-6 lg:gap-7 lg:overflow-visible">
         {books.map((book) => (
           <BookTile key={book.id} book={book} />
         ))}

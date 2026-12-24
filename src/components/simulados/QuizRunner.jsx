@@ -53,7 +53,7 @@ export default function QuizRunner({ quiz, questions }) {
     setRemaining(totalSeconds);
   }
 
-  if (result) return <QuizResult quiz={quiz} result={result} onRestart={restart} />;
+  if (result) return <QuizResult quiz={quiz} questions={questions} result={result} onRestart={restart} />;
 
   const pct = questions.length ? Math.round((answered / questions.length) * 100) : 0;
 
