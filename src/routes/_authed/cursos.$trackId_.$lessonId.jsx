@@ -7,7 +7,6 @@ import LessonActions from "@/components/cursos/LessonActions";
 import { getLesson } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/_authed/cursos/$trackId_/$lessonId")({
-  validateSearch: (search) => (search.foco === true ? { foco: true } : {}),
   loader: async ({ params }) => {
     const data = await getLesson({ data: { id: params.lessonId } });
     if (!data) throw notFound();

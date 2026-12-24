@@ -1,3 +1,5 @@
+import { EXTRA_ELEMENTS } from "@/lib/elements-extra";
+
 // Elementos estruturais disponíveis na prévia 3D do Laboratório.
 const safe = (value, fallback) => (Number.isFinite(value) && value > 0 ? value : fallback);
 
@@ -32,6 +34,7 @@ export const ELEMENTS_3D = [
     ],
     load: { key: "q", label: "Sobrecarga q", unit: "kN/m²", initial: "3", hint: "Carga por m²" },
   },
+  ...Object.entries(EXTRA_ELEMENTS).map(([id, { label, fields, load }]) => ({ id, label, fields, load })),
 ];
 
 export const ELEMENT_MODES = [
@@ -55,6 +58,7 @@ export function defaultsFor(id) {
 
 /** Dimensões em metros: x = largura, y = altura, z = profundidade. */
 export function sizeOf(id, values) {
+  if (EXTRA_ELEMENTS[id]) return EXTRA_ELEMENTS[id].size(values);
   if (id === "viga") {
     return { x: safe(values.b / 100, 0.2), y: safe(values.h / 100, 0.5), z: safe(values.L, 6) };
   }
@@ -69,6 +73,7 @@ export function sizeOf(id, values) {
  * σ em MPa; momentos em kN·m.
  */
 export function resultsOf(id, size, load) {
+  if (EXTRA_ELEMENTS[id]) return EXTRA_ELEMENTS[id].read(size, load);
   const volume = size.x * size.y * size.z;
   const weight = volume * 25;
 

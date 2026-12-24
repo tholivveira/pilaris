@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
+import ToolGuide from "@/components/laboratorio/ToolGuide";
 import ToolSwitcher from "@/components/laboratorio/ToolSwitcher";
 
 export default function CalcPage({ eyebrow = "Laboratório", title, description, children }) {
@@ -22,6 +23,8 @@ export default function CalcPage({ eyebrow = "Laboratório", title, description,
       </div>
 
       {children}
+
+      <ToolGuide />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 const STORAGE_KEY = "pilaris:appearance";
-const DEFAULT_PREFERENCE = { theme: "dark", glass: true, layout: "auto" };
+const DEFAULT_PREFERENCE = { theme: "dark", glass: true, layout: "auto", focus: false };
 const THEMES = ["light", "dark", "auto"];
 
 const AppearanceContext = createContext(null);
@@ -23,6 +23,7 @@ function readStored() {
       theme: THEMES.includes(parsed?.theme) ? parsed.theme : DEFAULT_PREFERENCE.theme,
       glass: parsed?.glass !== false,
       layout: parsed?.layout === "wide" ? "wide" : "auto",
+      focus: parsed?.focus === true,
     };
   } catch {
     return DEFAULT_PREFERENCE;
@@ -73,12 +74,14 @@ export function ThemeProvider({ children }) {
       resolvedTheme,
       glass: preference.glass,
       layout: preference.layout,
+      focus: preference.focus,
+      setFocus: (focus) => update({ focus }),
       setTheme: (theme) => update({ theme }),
       setGlass: (glass) => update({ glass }),
       setLayout: (layout) => update({ layout }),
       toggleTheme: () => update({ theme: resolvedTheme === "dark" ? "light" : "dark" }),
     }),
-    [preference.theme, preference.glass, preference.layout, resolvedTheme, update],
+    [preference.theme, preference.glass, preference.layout, preference.focus, resolvedTheme, update],
   );
 
   return <AppearanceContext.Provider value={value}>{children}</AppearanceContext.Provider>;

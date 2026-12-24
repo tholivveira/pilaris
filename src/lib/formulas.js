@@ -66,6 +66,44 @@ export const FORMULA_GROUPS = [
     ],
   },
   {
+    id: "flexao",
+    title: "Flexão e cortante em concreto (até C50)",
+    items: [
+      { label: "Linha neutra — armadura simples", expression: "x = 1,25·d·[1 − √(1 − Md / (0,425·b·d²·fcd))]" },
+      { label: "Área de aço — flexão", expression: "As = Md / [fyd·(d − 0,4·x)]" },
+      { label: "Limite de ductilidade", expression: "x/d ≤ 0,45" },
+      { label: "Resistência média à tração", expression: "fctm = 0,3·fck^(2/3)", note: "fck em MPa" },
+      { label: "Compressão nas bielas — modelo I", expression: "VRd2 = 0,27·αv·fcd·bw·d", note: "αv = 1 − fck/250" },
+      { label: "Armadura transversal — estribo vertical", expression: "Asw/s = Vsw / (0,9·d·fywd)" },
+      { label: "Comprimento básico de ancoragem", expression: "lb = (φ/4)·(fyd/fbd)" },
+    ],
+  },
+  {
+    id: "solos",
+    title: "Solos e fundações",
+    items: [
+      { label: "Índice de vazios", expression: "e = Vv / Vs" },
+      { label: "Tensão efetiva", expression: "σ′ = σ − u" },
+      { label: "Resistência ao cisalhamento", expression: "τ = c′ + σ′·tan φ′" },
+      { label: "Empuxo ativo — coeficiente de Rankine", expression: "Ka = tan²(45° − φ/2)" },
+      { label: "Empuxo ativo — solo sem coesão", expression: "Ea = Ka·γ·H² / 2" },
+      { label: "Tensão sob sapata centrada", expression: "σ = N / (A·B)" },
+      { label: "Lei de Darcy", expression: "Q = k·i·A" },
+    ],
+  },
+  {
+    id: "hidraulica",
+    title: "Hidráulica",
+    items: [
+      { label: "Continuidade", expression: "Q = v·A" },
+      { label: "Pressão hidrostática", expression: "p = γ·h", note: "γ da água = 9,81 kN/m³" },
+      { label: "Perda de carga — Hazen-Williams", expression: "J = 10,643·Q^1,85 / (C^1,85·D^4,87)", note: "Q em m³/s, D em m" },
+      { label: "Canal — Manning", expression: "Q = (1/n)·A·Rh^(2/3)·√i" },
+      { label: "Raio hidráulico", expression: "Rh = A / P" },
+      { label: "Vazão de chuva — método racional", expression: "Q = C·i·A / 360", note: "i em mm/h, A em ha, Q em m³/s" },
+    ],
+  },
+  {
     id: "equivalencias",
     title: "Equivalências rápidas",
     items: [

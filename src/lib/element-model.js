@@ -1,64 +1,14 @@
 import * as THREE from "three";
+import { blockGeometry, concreteSolid } from "@/lib/element-concrete";
 import { arrows, rods, spread, textLabel, v } from "@/lib/element-parts";
+import { SHAPES } from "@/lib/element-shapes";
 
 const sizeText = (meters) =>
   meters < 1
     ? `${(meters * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} cm`
     : `${meters.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m`;
 
-function concreteTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#e6e6e6";
-  ctx.fillRect(0, 0, 256, 256);
-  for (let index = 0; index < 5200; index += 1) {
-    const tone = 165 + Math.random() * 90;
-    ctx.fillStyle = `rgba(${tone},${tone},${tone},0.35)`;
-    ctx.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 1 + Math.random() * 2);
-  }
-  for (let index = 0; index < 46; index += 1) {
-    ctx.fillStyle = "rgba(95,95,95,0.4)";
-    ctx.beginPath();
-    ctx.arc(Math.random() * 256, Math.random() * 256, 0.6 + Math.random() * 1.6, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
-function concreteBody(size, { dark, xray }) {
-  const geometry = new THREE.BoxGeometry(size.x, size.y, size.z);
-  // UV em metros, para a textura não esticar nas faces longas.
-  const uv = geometry.attributes.uv;
-  const faces = [[size.z, size.y], [size.z, size.y], [size.x, size.z], [size.x, size.z], [size.x, size.y], [size.x, size.y]];
-  for (let index = 0; index < uv.count; index += 1) {
-    const [u, w] = faces[Math.floor(index / 4)];
-    uv.setXY(index, uv.getX(index) * u, uv.getY(index) * w);
-  }
-
-  const body = new THREE.Mesh(
-    geometry,
-    new THREE.MeshStandardMaterial({
-      map: concreteTexture(),
-      color: dark ? 0xa6a6ab : 0xd2d2d6,
-      roughness: 0.88,
-      transparent: xray,
-      opacity: xray ? 0.16 : 1,
-      depthWrite: !xray,
-    }),
-  );
-  body.castShadow = true;
-  body.receiveShadow = !xray;
-
-  const edges = new THREE.LineSegments(
-    new THREE.EdgesGeometry(geometry),
-    new THREE.LineBasicMaterial({ color: dark ? 0xffffff : 0x101014, transparent: true, opacity: xray ? 0.6 : 0.3 }),
-  );
-  return [body, edges];
-}
+const concreteBody = (size, options) => concreteSolid(blockGeometry(size.x, size.y, size.z), options);
 
 /** Em corte: parte do concreto é retirada e deixa a armadura à vista. */
 function cutBody(kind, size, options) {
@@ -168,8 +118,40 @@ function beamSupports(size, radius, material) {
   return { meshes: [pin, roller], height: side };
 }
 
+/** Elementos com geometria própria: sapata, pórtico, escada e arrimo. */
+function buildShape(shape, size, { dark, mode, loadText, reactionText, showSizes }) {
+  const root = new THREE.Group();
+  const radius = Math.hypot(size.x, size.y, size.z) / 2;
+  const paint = (color, metalness, roughness) => new THREE.MeshStandardMaterial({ color, metalness, roughness });
+  const options = { dark, xray: mode === "armadura" };
+
+  shape.solids(mode === "corte").forEach(([geometry, position]) => {
+    const parts = concreteSolid(geometry, options);
+    parts.forEach((part) => part.position.copy(position));
+    root.add(...parts);
+  });
+  if (mode !== "concreto") {
+    root.add(
+      rods(shape.bars.main, paint(dark ? 0xf0f0f4 : 0x3a3a40, 0.85, 0.3)),
+      rods(shape.bars.ties, paint(dark ? 0x9a9aa2 : 0x77777f, 0.85, 0.42)),
+    );
+  }
+  const force = (group, text, color) => {
+    const { tips, dir, lengths, labelAt } = group;
+    root.add(...arrows(tips, { dir, lengths, length: radius * 0.2, thickness: radius * 0.007 }, paint(color, 0, 0.5)));
+    root.add(textLabel(text, labelAt, dark));
+  };
+  if (loadText) force(shape.load, loadText, dark ? 0xff9f1c : 0xb35c00);
+  if (reactionText) force(shape.reaction, reactionText, dark ? 0xffffff : 0x141417);
+  if (showSizes) shape.sizes.forEach(([meters, position]) => root.add(textLabel(sizeText(meters), position, dark)));
+
+  return { root, radius: radius * 1.24, floor: -size.y / 2 };
+}
+
 /** `mode`: concreto | corte | armadura. Textos de carga e reação vazios escondem as setas. */
-export function buildElement(kind, size, { dark, mode, loadText, reactionText, showSizes }) {
+export function buildElement(kind, size, options) {
+  if (SHAPES[kind]) return buildShape(SHAPES[kind](size), size, options);
+  const { dark, mode, loadText, reactionText, showSizes } = options;
   const root = new THREE.Group();
   const radius = Math.hypot(size.x, size.y, size.z) / 2;
   const metal = (color, roughness) => new THREE.MeshStandardMaterial({ color, metalness: 0.85, roughness });

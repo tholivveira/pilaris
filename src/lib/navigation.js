@@ -5,13 +5,18 @@ import {
   Box,
   Building2,
   Compass,
+  Droplets,
   FileCheck2,
   FlaskConical,
   GraduationCap,
+  Grid3x3,
   Home,
+  Layers,
   Library,
   MessageCircle,
+  Mountain,
   MoveRight,
+  Package,
   PenTool,
   Route,
   Ruler,
@@ -24,7 +29,7 @@ export const LAB_GROUPS = [
   {
     title: "Modelos e simulação",
     tools: [
-      { to: "/laboratorio/elementos", label: "Elementos 3D", hint: "Pilar, viga e laje em escala real", icon: Box },
+      { to: "/laboratorio/elementos", label: "Elementos 3D", hint: "Sete elementos em escala real, do pilar ao arrimo", icon: Box },
       { to: "/laboratorio/simulacao", label: "Simulações de carregamento", hint: "Deformada, momento e cortante ao vivo", icon: Activity },
       { to: "/laboratorio/editor", label: "Editor de estruturas", hint: "Planta por eixos, carga por pilar", icon: PenTool },
     ],
@@ -36,6 +41,16 @@ export const LAB_GROUPS = [
       { to: "/laboratorio/balanco", label: "Viga em balanço", hint: "Momento no engaste e flecha na ponta", icon: MoveRight },
       { to: "/laboratorio/secao", label: "Seção transversal", hint: "Área, inércia, módulo e raio de giração", icon: Square },
       { to: "/laboratorio/pilar", label: "Pilar de concreto", hint: "Armadura sob compressão centrada", icon: Building2 },
+      { to: "/laboratorio/flexao", label: "Armadura de flexão", hint: "Área de aço e opções de barras em vigas", icon: Grid3x3 },
+    ],
+  },
+  {
+    title: "Solos, materiais e hidráulica",
+    tools: [
+      { to: "/laboratorio/sapata", label: "Sapata isolada", hint: "Dimensões em planta, altura e tensão no solo", icon: Layers },
+      { to: "/laboratorio/arrimo", label: "Muro de arrimo", hint: "Empuxo, tombamento e deslizamento", icon: Mountain },
+      { to: "/laboratorio/traco", label: "Traço de concreto", hint: "Consumo de cimento, agregados e água", icon: Package },
+      { to: "/laboratorio/tubulacao", label: "Perda de carga", hint: "Velocidade e perda em tubos sob pressão", icon: Droplets },
     ],
   },
   {
@@ -64,7 +79,16 @@ export const MODULES = [
   { to: "/laboratorio", label: "Laboratório", icon: FlaskConical, tab: true, children: LAB_TOOLS },
   { to: "/biblioteca", label: "Biblioteca", icon: Library, tab: true },
   { to: "/tutor", label: "Tutor IA", icon: MessageCircle },
-  { to: "/carreira", label: "Carreira", icon: Compass },
+  {
+    to: "/carreira",
+    label: "Carreira",
+    icon: Compass,
+    children: [
+      { to: "/carreira", label: "Áreas de atuação" },
+      { to: "/carreira/comparar", label: "Painel comparativo" },
+      { to: "/carreira/guia", label: "Estágio, CREA e ART" },
+    ],
+  },
   { to: "/perfil", label: "Perfil", icon: UserRound, tab: true },
 ];
 

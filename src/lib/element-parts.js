@@ -26,16 +26,19 @@ export function rods(segments, material) {
   return mesh;
 }
 
-/** Setas com a ponta em cada posição; `upward` aponta para cima (reações). */
-export function arrows(tips, { upward = false, length, thickness }, material) {
-  const side = upward ? -1 : 1;
+/**
+ * Setas com a ponta em cada posição. `dir` é o sentido da força (padrão: para baixo; `upward`: para cima).
+ * `lengths` traz fatores de comprimento por seta, para cargas variáveis.
+ */
+export function arrows(tips, { upward = false, dir, lengths, length, thickness }, material) {
+  const direction = dir ?? v(0, upward ? 1 : -1, 0);
   const head = length * 0.32;
-  const at = (tip, offset) => v(tip.x, tip.y + side * offset, tip.z);
-  const shafts = tips.map((tip) => [at(tip, head * 0.9), at(tip, length), thickness]);
+  const at = (tip, offset) => tip.clone().addScaledVector(direction, -offset);
+  const shafts = tips.map((tip, index) => [at(tip, head * 0.9), at(tip, length * (lengths?.[index] ?? 1)), thickness]);
 
   const cones = new THREE.InstancedMesh(new THREE.ConeGeometry(head * 0.36, head, 20), material, tips.length);
   const matrix = new THREE.Matrix4();
-  const rotation = new THREE.Quaternion().setFromAxisAngle(v(1, 0, 0), upward ? 0 : Math.PI);
+  const rotation = new THREE.Quaternion().setFromUnitVectors(UP, direction);
   tips.forEach((tip, index) => {
     matrix.compose(at(tip, head / 2), rotation, v(1, 1, 1));
     cones.setMatrixAt(index, matrix);

@@ -32,8 +32,7 @@ export default function ElementViewer({ kind, size, mode, loadText, reactionText
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return undefined;
-    const dimensions = { x: size.x, y: size.y, z: size.z };
-    const model = buildElement(kind, dimensions, { dark, mode, loadText, reactionText, showSizes });
+    const model = buildElement(kind, size, { dark, mode, loadText, reactionText, showSizes });
     stage.scene.add(model.root);
     stage.frame(model.radius, { x: size.x / 2, y: size.y / 2, z: size.z / 2 });
     stage.setFloor(model.floor, model.radius);
@@ -41,7 +40,7 @@ export default function ElementViewer({ kind, size, mode, loadText, reactionText
       stage.scene.remove(model.root);
       disposeModel(model.root);
     };
-  }, [kind, size.x, size.y, size.z, dark, mode, loadText, reactionText, showSizes]);
+  }, [kind, size, dark, mode, loadText, reactionText, showSizes]);
 
   useEffect(() => {
     if (!view.key) return;

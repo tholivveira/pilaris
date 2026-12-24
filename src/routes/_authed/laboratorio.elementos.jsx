@@ -11,6 +11,7 @@ import ElementViewPanel from "@/components/laboratorio/ElementViewPanel";
 import ReportButton from "@/components/laboratorio/ReportButton";
 import { useAppearance } from "@/components/theme/ThemeProvider";
 import { ELEMENTS_3D, defaultsFor, resultsOf, sizeOf } from "@/lib/elements3d";
+import { EXTRA_ELEMENTS } from "@/lib/elements-extra";
 import { fmt, parseNum } from "@/lib/calculos";
 
 export const Route = createFileRoute("/_authed/laboratorio/elementos")({
@@ -22,7 +23,9 @@ const KIND_OPTIONS = ELEMENTS_3D.map(({ id, label }) => ({ id, label }));
 
 /** Textos exibidos sobre as setas de carga e de reação no modelo. */
 function forceTexts(kind, load, results) {
-  if (!(load > 0)) return { loadText: "", reactionText: "" };
+  // O empuxo do solo existe mesmo sem sobrecarga.
+  if (!(load > 0) && kind !== "arrimo") return { loadText: "", reactionText: "" };
+  if (results.items) return results;
   if (kind === "viga") {
     return { loadText: `q = ${fmt(load, 1)} kN/m`, reactionText: `R = ${fmt(results.shear, 1)} kN` };
   }
@@ -33,6 +36,7 @@ function forceTexts(kind, load, results) {
 }
 
 function buildItems(kind, results) {
+  if (results.items) return results.items;
   const items = [
     { label: "Volume", value: fmt(results.volume, 3), unit: "m³" },
     { label: "Peso próprio", value: fmt(results.weight, 1), unit: "kN" },
@@ -94,7 +98,9 @@ function ElementosPage() {
     },
     {
       heading: "Hipóteses",
-      text: "Peso específico do concreto armado 25 kN/m³. Tensões calculadas com a seção bruta e comportamento elástico linear.",
+      text: `Peso específico do concreto armado 25 kN/m³. ${
+        EXTRA_ELEMENTS[kind]?.note ?? "Tensões calculadas com a seção bruta e comportamento elástico linear."
+      }`,
     },
   ];
 
@@ -173,7 +179,9 @@ function ElementosPage() {
         </p>
         <div className="mt-3">
           <Notice>
-            {kind === "viga"
+            {EXTRA_ELEMENTS[kind]
+              ? EXTRA_ELEMENTS[kind].note
+              : kind === "viga"
               ? "Momento e cortante de viga biapoiada com carga distribuída em todo o vão; σ = M/W na fibra mais solicitada."
               : kind === "laje"
                 ? "Carga total = sobrecarga por m² somada ao peso próprio da laje."
