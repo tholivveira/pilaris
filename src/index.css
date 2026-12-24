@@ -32,12 +32,12 @@
     --radius: 0.75rem;
 
     /* Pilaris palette — light (monocromático) */
-    --surface: 0 0% 94%;
+    --surface: 0 0% 88%;
     --surface-deep: 0 0% 89%;
     --surface-solid: 0 0% 100%;
     --ink: 0 0% 4%;
     --ink-soft: 0 0% 24%;
-    --ink-muted: 0 0% 45%;
+    --ink-muted: 0 0% 34%;
     --brand: 0 0% 5%;
     --brand-ink: 0 0% 100%;
     --brand2: 30 100% 33%;
@@ -47,20 +47,20 @@
 
     /* Liquid Glass surfaces */
     --knob: 0 0% 100%;
-    --glass-bg: rgba(255, 255, 255, 0.58);
+    --glass-bg: rgba(255, 255, 255, 0.36);
     --glass-bg-strong: rgba(255, 255, 255, 0.92);
     --glass-border: rgba(255, 255, 255, 1);
-    --glass-edge: rgba(0, 0, 0, 0.07);
-    --glass-inner: rgba(255, 255, 255, 0.9);
-    --glass-lens: rgba(255, 255, 255, 0.68);
-    --glass-control: rgba(255, 255, 255, 0.66);
+    --glass-edge: rgba(0, 0, 0, 0.13);
+    --glass-inner: rgba(255, 255, 255, 1);
+    --glass-lens: rgba(255, 255, 255, 0.5);
+    --glass-control: rgba(255, 255, 255, 0.6);
     --glass-thumb: rgba(0, 0, 0, 0.08);
     --glass-rim: rgba(0, 0, 0, 0.28);
     --glass-spot: rgba(255, 255, 255, 0.7);
-    --glass-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.14);
-    --glass-float: 0 12px 36px -8px rgba(0, 0, 0, 0.24);
-    --wall-light: rgba(255, 255, 255, 0.95);
-    --wall-shade: rgba(0, 0, 0, 0.13);
+    --glass-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.34), 0 2px 6px -2px rgba(0, 0, 0, 0.1);
+    --glass-float: 0 16px 40px -10px rgba(0, 0, 0, 0.38), 0 2px 8px -2px rgba(0, 0, 0, 0.12);
+    --wall-light: rgba(255, 255, 255, 1);
+    --wall-shade: rgba(0, 0, 0, 0.3);
     --grid-line: rgba(0, 0, 0, 0.05);
 
     /* Type */
@@ -296,6 +296,25 @@
     background-color: var(--glass-thumb);
     box-shadow: inset 0 0.5px 0.5px var(--glass-inner);
     transition: transform 0.5s cubic-bezier(0.3, 1.35, 0.5, 1), background-color 0.2s ease;
+  }
+
+  /* Tema claro: branco sobre branco some, então o vidro ganha reflexo e espessura */
+  :root:not(.dark):not([data-glass="off"]) .glass:not(.glass-lens),
+  :root:not(.dark):not([data-glass="off"]) .glass-frost {
+    background-image: linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.75),
+      rgba(255, 255, 255, 0.12) 42%,
+      rgba(255, 255, 255, 0.4)
+    );
+  }
+
+  :root:not(.dark):not([data-glass="off"]) .glass:not(.glass-control, .glass-lens) {
+    box-shadow:
+      inset 0 0 0 0.5px var(--glass-edge),
+      inset 0 1.5px 1px var(--glass-inner),
+      inset 0 -10px 22px -14px rgba(0, 0, 0, 0.2),
+      var(--glass-shadow);
   }
 
   .app-wallpaper {

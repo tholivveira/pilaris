@@ -160,25 +160,65 @@ export const edgeTexture = (vertical) =>
     }
   });
 
-export const pageTexture = ({ heading, paragraphs, bullets = false }) =>
+export const pageTexture = ({ heading, paragraphs = [], rows = [], bullets = false, title = false, ruled = false }, number) =>
   paint(PAGE.width, PAGE.height, (ctx) => {
     ctx.fillStyle = "#f8f5ee";
     ctx.fillRect(0, 0, PAGE.width, PAGE.height);
-    ctx.fillStyle = "#1b1b1e";
-    ctx.font = `600 66px ${SERIF}`;
-    ctx.fillText(heading, 120, 210);
-    ctx.fillRect(120, 250, 90, 4);
+    // Sombra junto à costura: à esquerda nas páginas ímpares, à direita nas pares.
+    const inner = number % 2 ? 0 : PAGE.width;
+    const gutter = ctx.createLinearGradient(inner, 0, Math.abs(inner - 150), 0);
+    gutter.addColorStop(0, "rgba(60, 48, 30, 0.28)");
+    gutter.addColorStop(1, "rgba(60, 48, 30, 0)");
+    ctx.fillStyle = gutter;
+    ctx.fillRect(0, 0, PAGE.width, PAGE.height);
 
-    ctx.font = `400 52px ${SERIF}`;
+    ctx.fillStyle = "#1b1b1e";
+    const head = fitText(ctx, heading, {
+      family: SERIF, weight: 600, size: title ? 96 : 66, min: 44, maxWidth: 780, maxLines: title ? 5 : 2,
+    });
+    let y = title ? 420 : 210;
+    head.lines.forEach((line) => {
+      ctx.fillText(line, 120, y);
+      y += head.size * 1.18;
+    });
+    ctx.fillRect(120, y - 34, 90, 4);
+    y += 66;
+
+    ctx.font = `600 ${title ? 44 : 50}px ${SANS}`;
     const indent = bullets ? 46 : 0;
-    let y = 350;
     paragraphs.forEach((paragraph) => {
       wrap(ctx, paragraph, 780 - indent).forEach((line, index) => {
-        if (y > PAGE.height - 120) return;
+        if (y > PAGE.height - 170) return;
         if (bullets && index === 0) ctx.fillRect(122, y - 18, 12, 12);
         ctx.fillText(line, 120 + indent, y);
-        y += 76;
+        y += 70;
       });
       y += 26;
     });
+
+    rows.forEach(([label, value]) => {
+      if (y > PAGE.height - 170) return;
+      ctx.font = `600 44px ${SANS}`;
+      const width = ctx.measureText(value).width;
+      ctx.textAlign = "right";
+      ctx.fillText(value, 900, y, 540);
+      ctx.textAlign = "left";
+      ctx.font = `600 44px ${SANS}`;
+      ctx.fillText(label, 120, y, 750 - Math.min(width, 540));
+      ctx.globalAlpha = 0.25;
+      ctx.fillRect(120, y + 28, 780, 2);
+      ctx.globalAlpha = 1;
+      y += 100;
+    });
+
+    if (ruled) {
+      ctx.globalAlpha = 0.25;
+      for (; y < PAGE.height - 160; y += 78) ctx.fillRect(120, y, 780, 2);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.globalAlpha = 0.55;
+    ctx.font = `500 30px ${SANS}`;
+    ctx.textAlign = "center";
+    ctx.fillText(String(number), PAGE.width / 2, PAGE.height - 80);
   });

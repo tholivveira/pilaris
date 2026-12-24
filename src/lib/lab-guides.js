@@ -72,6 +72,11 @@ export const LAB_GUIDES = {
     ["Desenhe os pilares e depois as vigas.", "Confira os apoios e aplique as cargas.", "Veja em Tensões onde há tração.", "Compare o momento com o corte da seção.", "Mude uma seção e observe a redistribuição."],
     ["Ler a deformada ampliada como deslocamento real.", "Achar que concreto comprimido dentro do limite dispensa armadura.", "Esquecer que apoio móvel não segura força horizontal."],
   ),
+  "/laboratorio/orcamento": guide(
+    "Orçar é medir e multiplicar: cada peça vira volume de concreto, peso de aço e área de fôrma, e cada quantidade recebe um preço unitário.",
+    ["Confira a estrutura no editor.", "Atualize os preços da sua região.", "Ajuste a perda e a taxa de aço.", "Veja qual material pesa mais no total.", "Mude uma seção no editor e compare o custo."],
+    ["Esquecer a perda de material.", "Tomar custo de material como custo da obra.", "Usar taxa de aço genérica no orçamento executivo."],
+  ),
   "/laboratorio/dinamica": guide(
     "Uma carga que varia no tempo pode causar mais esforço que a mesma carga parada. Tudo depende da relação entre o ritmo da carga e a frequência natural da estrutura.",
     ["Escolha a carga e observe a frequência natural.", "Compare o uso parado com o uso máximo.", "Aproxime a frequência da máquina da natural e veja a ressonância.", "Aumente o amortecimento e compare.", "Aplique a carga limite."],

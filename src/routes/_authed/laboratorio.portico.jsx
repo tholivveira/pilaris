@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Waves } from "lucide-react";
+import { Calculator, Waves } from "lucide-react";
 import { toast } from "sonner";
 import GlassCard from "@/components/glass/GlassCard";
 import { glassButton } from "@/components/glass/GlassButton";
@@ -124,10 +124,16 @@ function PorticoPage() {
       {result.ok ? (
         <>
           <EditorResults model={model} result={result} names={names} selected={selected} onSelect={setSelected} />
-          <Link to="/laboratorio/dinamica" className={glassButton({ size: "lg", className: "w-full sm:w-auto" })}>
-            <Waves className="h-4 w-4" strokeWidth={2} />
-            Testar com cargas dinâmicas
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/laboratorio/dinamica" className={glassButton({ size: "lg", className: "w-full sm:w-auto" })}>
+              <Waves className="h-4 w-4" strokeWidth={2} />
+              Testar com cargas dinâmicas
+            </Link>
+            <Link to="/laboratorio/orcamento" className={glassButton({ variant: "glass", size: "lg", className: "w-full sm:w-auto" })}>
+              <Calculator className="h-4 w-4" strokeWidth={2} />
+              Orçar materiais
+            </Link>
+          </div>
         </>
       ) : null}
     </CalcPage>

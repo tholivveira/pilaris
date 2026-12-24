@@ -3,6 +3,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen, Building2, CalendarDays, Layers, Tags } from "lucide-react";
 import GlassCard from "@/components/glass/GlassCard";
 import Chip from "@/components/glass/Chip";
+import ReadingPlan from "@/components/biblioteca/ReadingPlan";
 import { getBook } from "@/lib/server-fns";
 
 const BookViewer = lazy(() => import("@/components/biblioteca/BookViewer"));
@@ -75,6 +76,8 @@ function BookPage() {
           <Fact icon={Layers} label="Nível" value={book.level ?? "—"} />
         </div>
       </GlassCard>
+
+      {book.pages ? <ReadingPlan pages={book.pages} /> : null}
     </div>
   );
 }

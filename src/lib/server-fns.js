@@ -458,12 +458,14 @@ export const getStudyStats = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const base44 = context.getBase44();
-    const [tracks, lessons, progress, quizzes, attempts] = await Promise.all([
+    // Só os registros do próprio aluno: administradores enxergam os de todos.
+    const own = { created_by_id: context.user.id };
+    const [tracks, lessons, { items: progress }, quizzes, { items: attempts }] = await Promise.all([
       base44.entities.Track.list("order", 50),
       base44.entities.Lesson.list("order", 500),
-      base44.entities.LessonProgress.list("-updated_date", 500),
+      base44.entities.LessonProgress.filter(own, { sort: "-updated_date", limit: 500 }),
       base44.entities.Quiz.list("order", 50),
-      base44.entities.QuizAttempt.list("-finished_at", 200),
+      base44.entities.QuizAttempt.filter(own, { sort: "-finished_at", limit: 200 }),
     ]);
 
     const lessonById = new Map(lessons.map((lesson) => [lesson.id, lesson]));
@@ -480,6 +482,7 @@ export const getStudyStats = createServerFn({ method: "GET" })
         at: row.completed_at || row.updated_date,
         minutes: lesson.duration_min || 0,
         track_id: lesson.track_id,
+        lesson: true,
       });
     });
     attempts.forEach((attempt) => {

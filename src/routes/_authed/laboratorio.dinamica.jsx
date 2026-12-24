@@ -45,6 +45,7 @@ function DinamicaPage() {
   const [values, setValues] = useState(defaults);
   const [picked, setPicked] = useState(null);
   const [damping, setDamping] = useState(5);
+  const [realistic, setRealistic] = useState(true);
   const [mode, setMode] = useState("tensoes");
   const [speed, setSpeed] = useState(0.25);
 
@@ -54,7 +55,7 @@ function DinamicaPage() {
   const names = useMemo(() => memberNames(model), [model]);
   const target = model.members.length ? targetMember(model, picked) : null;
 
-  const input = useDeferredValue(useMemo(() => ({ model, type, ...params, target, damping }), [model, type, params, target, damping]));
+  const input = useDeferredValue(useMemo(() => ({ model, type, ...params, target, damping, realistic }), [model, type, params, target, damping, realistic]));
   const sim = useMemo(() => {
     const check = analyze(input.model);
     return check.ok ? simulateDynamics(input.model, input) : check;
@@ -119,6 +120,8 @@ function DinamicaPage() {
             onParams={setParams}
             onTarget={setPicked}
             onDamping={setDamping}
+            realistic={realistic}
+            onRealistic={setRealistic}
           />
         </GlassCard>
         {sim.ok ? (
@@ -139,7 +142,7 @@ function DinamicaPage() {
 
       {sim.ok ? (
         <GlassCard radius="lg" className="p-5">
-          <DynamicResults sim={sim} names={names} load={load} params={params} damping={damping} onApplyLimit={(amp) => setParams({ ...params, amp })} />
+          <DynamicResults sim={sim} names={names} load={load} params={params} damping={damping} realistic={realistic} onApplyLimit={(amp) => setParams({ ...params, amp })} />
         </GlassCard>
       ) : null}
     </CalcPage>

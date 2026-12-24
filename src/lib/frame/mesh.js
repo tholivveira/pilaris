@@ -5,7 +5,7 @@ import { memberProps } from "./materials.js";
 const FIXED_DOFS = { fixed: [0, 1, 2], pinned: [0, 1], roller: [1] };
 
 /** Divide cada barra em `div` elementos e numera os deslocamentos livres. */
-export function buildMesh(model, div = 1) {
+export function buildMesh(model, div = 1, cracked = false) {
   const nodes = [];
   const index = new Map();
   const addNode = (data) => nodes.push({ fx: 0, fy: 0, support: null, ...data }) - 1;
@@ -24,6 +24,8 @@ export function buildMesh(model, div = 1) {
     const length = Math.hypot(b.x - a.x, b.y - a.y);
     const c = (b.x - a.x) / length;
     const s = (b.y - a.y) / length;
+    // Concreto fissurado: rigidez aproximada da NBR 6118 (vigas 0,4 EI e pilares 0,8 EI).
+    if (cracked && props.crack) props.I *= Math.abs(c) < 0.5 ? 0.8 : 0.4;
     const load = member.q + (model.selfWeight ? props.weight : 0);
     let from = mainNode(member.a);
 
@@ -105,6 +107,33 @@ export function stiffness(mesh) {
     }
   });
   return K;
+}
+
+/** Soma a rigidez geométrica (efeito P-Delta): compressão amolece, tração enrijece. `axial` em kN, tração positiva. */
+export function addGeometricStiffness(K, mesh, axial) {
+  mesh.elements.forEach(({ L, c, s, dofs }, e) => {
+    const k = axial[e] / (30 * L);
+    const local = [
+      [36, 3 * L, -36, 3 * L],
+      [3 * L, 4 * L * L, -3 * L, -L * L],
+      [-36, -3 * L, 36, -3 * L],
+      [3 * L, -L * L, -3 * L, 4 * L * L],
+    ];
+    const T = [
+      [-s, c, 0, 0, 0, 0],
+      [0, 0, 1, 0, 0, 0],
+      [0, 0, 0, -s, c, 0],
+      [0, 0, 0, 0, 0, 1],
+    ];
+    dofs.forEach((I, row) => {
+      dofs.forEach((J, col) => {
+        if (I < 0 || J < 0) return;
+        let sum = 0;
+        for (let p = 0; p < 4; p += 1) for (let q = 0; q < 4; q += 1) sum += T[p][row] * local[p][q] * T[q][col];
+        K[I][J] += k * sum;
+      });
+    });
+  });
 }
 
 export function staticLoad(mesh) {

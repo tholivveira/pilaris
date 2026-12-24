@@ -1,16 +1,29 @@
 // Resposta no tempo pelo método de Newmark (aceleração média), com amortecimento de Rayleigh.
 import { factor, solve, sparse } from "./linear.js";
 import { SAFETY, fiberStress, utilization } from "./materials.js";
-import { buildMesh, displacementAt, elementDisplacements, staticLoad, stiffness } from "./mesh.js";
+import {
+  addGeometricStiffness,
+  buildMesh,
+  displacementAt,
+  elementDisplacements,
+  staticLoad,
+  stiffness,
+} from "./mesh.js";
 import { buildExcitation } from "./excitation.js";
 
 const DIV = 4;
 const G = 9.81;
-const MAX_STEPS = 1600;
-const MAX_FRAMES = 480;
+const MAX_STEPS = 2400;
+const MAX_FRAMES = 900;
 
-function lumpedMass(mesh) {
+function lumpedMass(mesh, withNodeLoads) {
   const M = new Float64Array(mesh.size);
+  if (withNodeLoads) {
+    // Força para baixo em um nó representa peso apoiado, que também tem inércia.
+    mesh.nodes.forEach(({ fy, dofs }) => {
+      if (fy > 0) dofs.slice(0, 2).forEach((dof) => dof >= 0 && (M[dof] += fy / G));
+    });
+  }
   mesh.elements.forEach((element) => {
     const mass = (element.load * element.L) / G;
     element.dofs.forEach((dof, k) => {
@@ -62,12 +75,24 @@ function sectionForces({ B, fef }, d, withLoad) {
 }
 
 export function simulateDynamics(model, params) {
-  const mesh = buildMesh(model, DIV);
+  const { realistic } = params;
+  const mesh = buildMesh(model, DIV, realistic);
   const K = stiffness(mesh);
-  const system = factor(K);
+  let system = factor(K);
   if (!system) return { ok: false, reason: "Estrutura instável: revise os apoios no editor." };
 
-  const M = lumpedMass(mesh);
+  if (realistic) {
+    const first = solve(system, staticLoad(mesh));
+    const axial = mesh.elements.map((element) => {
+      const [[start], [end]] = sectionForces(element, elementDisplacements(element, first), true);
+      return (start + end) / 2;
+    });
+    addGeometricStiffness(K, mesh, axial);
+    system = factor(K);
+    if (!system) return { ok: false, reason: "A estrutura flamba só com as cargas permanentes. Reforce os pilares no editor." };
+  }
+
+  const M = lumpedMass(mesh, realistic);
   if (M.some((value) => value === 0)) {
     return { ok: false, reason: "Barras sem peso não vibram. Ative o peso próprio no editor ou aplique carga distribuída em todas." };
   }
