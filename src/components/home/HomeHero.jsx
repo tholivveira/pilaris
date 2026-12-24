@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { Play, Sparkles } from "lucide-react";
-import { toast } from "sonner";
 import GlassCard from "@/components/glass/GlassCard";
 import TrellisArt from "@/components/brand/TrellisArt";
 import { glassButton } from "@/components/glass/GlassButton";
@@ -42,14 +41,10 @@ export default function HomeHero({ continueTo = "/cursos", continueParams }) {
             <Play className="h-4 w-4" strokeWidth={2.2} />
             Continuar estudando
           </Link>
-          <button
-            type="button"
-            onClick={() => toast("O Tutor IA entra na próxima etapa do Pilaris.")}
-            className={cn(glassButton({ variant: "glass", size: "lg" }), "w-full sm:w-auto")}
-          >
+          <Link to="/tutor" className={cn(glassButton({ variant: "glass", size: "lg" }), "w-full sm:w-auto")}>
             <Sparkles className="h-4 w-4" strokeWidth={1.8} />
             Perguntar ao Tutor IA
-          </button>
+          </Link>
         </div>
       </div>
     </GlassCard>
