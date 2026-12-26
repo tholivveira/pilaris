@@ -20,7 +20,7 @@ export default function QuizResult({ quiz, questions, result, onRestart }) {
       <GlassCard radius="lg" className="p-6 sm:p-8">
         <p className="text-[13px] font-semibold text-ink-muted">{quiz.title}</p>
         <h1 className="display-title mt-1 text-[26px] text-ink sm:text-[32px]">
-          {reached ? `Você atingiu a média ${target}` : `Faltou pouco para a média ${target}`.replace(missing > 2 ? "Faltou pouco para" : "", missing > 2 ? "Ainda não chegou" : "").replace("chegou a média", "chegou à média")}
+          {reached ? `Você atingiu a média ${target}` : `Ainda abaixo da média ${target}`}
         </h1>
         <p className="num mt-5 text-[52px] font-semibold leading-none text-ink">{grade(score)}</p>
         <GradeBar score={score} target={target} className="mt-5" />

@@ -58,15 +58,15 @@ export default function ProfilePhoto({ initial, children }) {
       <div className="min-w-0 flex-1">
         {children}
         <div className="mt-1 flex items-center gap-3">
-        <button type="button" className={ACTION} disabled={change.isPending} onClick={() => inputRef.current.click()}>
-          <Camera className="h-3.5 w-3.5" strokeWidth={2} />
-          {uri ? "Trocar" : "Adicionar foto"}
-        </button>
-        {uri ? (
-          <button type="button" aria-label="Remover foto" className={ACTION} disabled={change.isPending} onClick={() => change.mutate(null)}>
-            <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
+          <button type="button" className={ACTION} disabled={change.isPending} onClick={() => inputRef.current.click()}>
+            <Camera className="h-3.5 w-3.5" strokeWidth={2} />
+            {uri ? "Trocar" : "Adicionar foto"}
           </button>
-        ) : null}
+          {uri ? (
+            <button type="button" aria-label="Remover foto" className={ACTION} disabled={change.isPending} onClick={() => change.mutate(null)}>
+              <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
+            </button>
+          ) : null}
         </div>
       </div>
     </div>

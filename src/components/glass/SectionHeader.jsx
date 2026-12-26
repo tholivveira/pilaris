@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export default function SectionHeader({ title, to, actionLabel = "Ver todos", className }) {
   return (
-    <div className={cn("mb-3 flex items-end justify-between gap-3", className)}>
+    <div className={cn("mb-3 flex min-h-[32px] items-center justify-between gap-3", className)}>
       <h2 className="font-heading text-[17px] font-extrabold tracking-[-0.02em] text-ink">{title}</h2>
       {to ? (
         <Link
