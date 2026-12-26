@@ -36,7 +36,7 @@ export default function StudyTimeChart({ activity, goal = 30 }) {
             axisLine={false}
             tickLine={false}
             interval={1}
-            tick={{ fill: "currentColor", fontSize: 9, opacity: 0.55 }}
+            tick={{ fill: "currentColor", fontSize: 11.5, opacity: 0.7 }}
           />
           <YAxis hide domain={[0, (max) => Math.max(max || 0, goal) * 1.15]} />
           <Tooltip cursor={{ fill: "currentColor", fillOpacity: 0.06 }} content={<ChartTip />} />

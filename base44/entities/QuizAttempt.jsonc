@@ -3,7 +3,8 @@
   "type": "object",
   "properties": {
     "quiz_id": {
-      "type": "string"
+      "type": "string",
+      "description": "Simulado feito, ou 'geral' quando mistura todos os temas"
     },
     "score": {
       "type": "number"
@@ -13,6 +14,10 @@
     },
     "total": {
       "type": "number"
+    },
+    "target": {
+      "type": "number",
+      "description": "M\u00e9dia que o aluno quis atingir, de 0 a 10"
     },
     "duration_sec": {
       "type": "number"

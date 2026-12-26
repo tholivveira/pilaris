@@ -50,21 +50,23 @@ function InicioPage() {
         <MyTracksButton done={totals.lessons_done} total={totals.lessons_total} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-5">
-        <section className="rise" style={{ animationDelay: "110ms" }}>
-          <SectionHeader title={active?.progress ? "Em andamento" : "Próxima trilha"} to="/cursos" />
-          <ActiveCourseCard course={active} />
-        </section>
-
+      <div className="grid gap-6 md:grid-cols-2 md:gap-5">
         <div className="space-y-6">
+          <section className="rise" style={{ animationDelay: "110ms" }}>
+            <SectionHeader title={active?.progress ? "Em andamento" : "Próxima trilha"} to="/cursos" />
+            <ActiveCourseCard course={active} />
+          </section>
           {reading ? (
             <section className="rise" style={{ animationDelay: "150ms" }}>
               <SectionHeader title="Da sua estante" to="/biblioteca" />
               <ShelfPickCard book={reading} />
             </section>
           ) : null}
+        </div>
 
+        <div className="space-y-6">
           <section className="rise" style={{ animationDelay: "190ms" }}>
+            <SectionHeader title="Seu dia" />
             <DailyGoalCard streak={streak} />
           </section>
 

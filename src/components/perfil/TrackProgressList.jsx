@@ -7,7 +7,7 @@ export default function TrackProgressList({ tracks }) {
   }
 
   return (
-    <ul className="mt-4 space-y-4">
+    <ul className="mt-5 grid gap-x-8 gap-y-5 md:grid-cols-2">
       {tracks.map((track) => (
         <li key={track.id}>
           <div className="flex items-baseline justify-between gap-3">

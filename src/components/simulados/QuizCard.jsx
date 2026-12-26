@@ -1,38 +1,31 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Clock3, ListChecks } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import GlassCard from "@/components/glass/GlassCard";
-import Chip from "@/components/glass/Chip";
+import { grade } from "@/lib/quiz";
 
 export default function QuizCard({ quiz }) {
-  const done = quiz.best_score !== null;
-
   return (
-    <Link to="/cursos/simulados/$quizId" params={{ quizId: quiz.id }} className="group block h-full">
-      <GlassCard
-        radius="lg"
-        className="flex h-full flex-col p-5 transition-transform duration-300 group-hover:-translate-y-0.5"
-      >
-        <div className="flex items-start justify-between gap-3">
-          <Chip tone={done ? "brand" : "neutral"}>{done ? `Melhor: ${quiz.best_score}%` : "Não realizado"}</Chip>
-          <ArrowUpRight className="h-4 w-4 text-ink-muted transition-colors duration-200 group-hover:text-brand" />
-        </div>
-
-        <h3 className="mt-3 font-heading text-[18px] font-extrabold leading-tight tracking-[-0.025em] text-ink">
-          {quiz.title}
-        </h3>
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">{quiz.description}</p>
-
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-[11px] font-semibold text-ink-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <ListChecks className="h-3.5 w-3.5" strokeWidth={1.8} />
-            {quiz.question_count} questões
+    <GlassCard
+      as={Link}
+      to="/cursos/simulados/$quizId"
+      params={{ quizId: quiz.id }}
+      className="group flex h-full flex-col p-5 hover:-translate-y-0.5"
+    >
+      <span className="flex items-start justify-between gap-3">
+        <span className="font-heading text-[17px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{quiz.title}</span>
+        <ArrowUpRight className="h-5 w-5 shrink-0 text-ink-muted transition-colors group-hover:text-ink" strokeWidth={1.8} />
+      </span>
+      {quiz.description ? <span className="mt-1.5 block text-[13px] leading-relaxed text-ink-soft">{quiz.description}</span> : null}
+      <span className="mt-auto flex items-baseline justify-between gap-3 pt-5 text-[12.5px] text-ink-muted">
+        <span>{quiz.question_count} questões no banco</span>
+        {quiz.average === null ? (
+          <span>Não feito</span>
+        ) : (
+          <span>
+            Média <span className="num text-[15px] font-semibold text-ink">{grade(quiz.average)}</span>
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Clock3 className="h-3.5 w-3.5" strokeWidth={1.8} />
-            {quiz.duration_min} min
-          </span>
-        </div>
-      </GlassCard>
-    </Link>
+        )}
+      </span>
+    </GlassCard>
   );
 }

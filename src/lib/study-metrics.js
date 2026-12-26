@@ -49,6 +49,28 @@ export function dailyGoal(activity, goals) {
   return { items, burned };
 }
 
+/** Metas de cada dia com estudo, do mais recente ao mais antigo, medidas pelos alvos atuais. */
+export function goalDays(activity, goals) {
+  const days = new Map();
+  activity.forEach((item) => {
+    const key = dayKey(item.at);
+    if (key) days.set(key, [...(days.get(key) ?? []), item]);
+  });
+  return [...days]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([key, items]) => ({ key, ...dailyGoal(items, goals) }));
+}
+
+/** Uso do Laboratório: totais e médias por dia de uso. Null quando não há registro. */
+export function labStats(activity) {
+  const items = activity.filter((item) => item.calcs !== undefined);
+  if (!items.length) return null;
+  const days = new Set(items.map((item) => dayKey(item.at))).size;
+  const calcs = items.reduce((total, item) => total + item.calcs, 0);
+  const minutes = items.reduce((total, item) => total + item.minutes, 0);
+  return { days, calcs, minutes, calcsPerDay: calcs / days, minutesPerDay: minutes / days };
+}
+
 export function streakDays(activity) {
   const keys = new Set(activity.map((item) => dayKey(item.at)).filter(Boolean));
   const cursor = new Date();

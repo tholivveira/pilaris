@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { GENERAL, quizTitle } from "@/lib/quiz";
 import { sessionActivity } from "@/lib/sessions";
 import { LEVELS } from "@/lib/shelves";
 
@@ -179,125 +180,6 @@ export const listExercises = createServerFn({ method: "GET" })
     return { track, exercises: page.items };
   });
 
-/* ---------------- Simulados cronometrados ---------------- */
-
-export const listQuizzes = createServerFn({ method: "GET" })
-  .middleware([requireUser])
-  .handler(async ({ context }) => {
-    const base44 = context.getBase44();
-    const [quizzes, questions, attempts, tracks] = await Promise.all([
-      base44.entities.Quiz.list("order", 50),
-      base44.entities.QuizQuestion.list("order", 500),
-      base44.entities.QuizAttempt.list("-finished_at", 200),
-      base44.entities.Track.list("order", 50),
-    ]);
-    const trackNames = new Map(tracks.map((track) => [track.id, track.title]));
-
-    return quizzes.map((quiz) => {
-      const own = attempts.filter((attempt) => attempt.quiz_id === quiz.id);
-      return {
-        ...quiz,
-        track_title: quiz.track_id ? (trackNames.get(quiz.track_id) ?? null) : null,
-        question_count: questions.filter((question) => question.quiz_id === quiz.id).length,
-        attempts_count: own.length,
-        best_score: own.length ? Math.max(...own.map((attempt) => attempt.score)) : null,
-      };
-    });
-  });
-
-export const getQuiz = createServerFn({ method: "GET" })
-  .middleware([requireUser])
-  .validator(z.object({ id: z.string().min(1) }))
-  .handler(async ({ data, context }) => {
-    const base44 = context.getBase44();
-    const quiz = await base44.entities.Quiz.get(data.id).catch((error) => {
-      if (error?.status === 404) return null;
-      throw error;
-    });
-    if (!quiz) return null;
-
-    const page = await base44.entities.QuizQuestion.filter({ quiz_id: quiz.id }, { sort: "order", limit: 100 });
-    const questions = page.items.map(({ id, statement, option_a, option_b, option_c, option_d }) => ({
-      id,
-      statement,
-      option_a,
-      option_b,
-      option_c,
-      option_d,
-    }));
-
-    return { quiz, questions };
-  });
-
-export const submitQuiz = createServerFn({ method: "POST" })
-  .middleware([requireUser])
-  .validator(
-    z.object({
-      quizId: z.string().min(1),
-      answers: z.record(z.string(), z.string()),
-      durationSec: z.number().int().min(0).max(36000),
-    }),
-  )
-  .handler(async ({ data, context }) => {
-    const base44 = context.getBase44();
-    const quiz = await base44.entities.Quiz.get(data.quizId);
-    const page = await base44.entities.QuizQuestion.filter({ quiz_id: quiz.id }, { sort: "order", limit: 100 });
-
-    const results = page.items.map((question) => {
-      const chosen = data.answers[question.id] ?? null;
-      return {
-        id: question.id,
-        statement: question.statement,
-        chosen,
-        correct: question.correct,
-        explanation: question.explanation ?? null,
-        ok: chosen === question.correct,
-      };
-    });
-
-    const total = results.length;
-    const correct_count = results.filter((item) => item.ok).length;
-    const score = total ? Math.round((correct_count / total) * 100) : 0;
-
-    await base44.entities.QuizAttempt.create({
-      quiz_id: quiz.id,
-      score,
-      correct_count,
-      total,
-      duration_sec: data.durationSec,
-      finished_at: new Date().toISOString(),
-    });
-
-    return { score, correct_count, total, duration_sec: data.durationSec, results };
-  });
-
-// Tentativas do próprio aluno, para exportação (administradores também recebem só as suas).
-export const listMyAttempts = createServerFn({ method: "GET" })
-  .middleware([requireUser])
-  .handler(async ({ context }) => {
-    const base44 = context.getBase44();
-    const [page, quizzes, tracks] = await Promise.all([
-      base44.entities.QuizAttempt.filter({ created_by_id: context.user.id }, { sort: "-finished_at", limit: 500 }),
-      base44.entities.Quiz.list("order", 200),
-      base44.entities.Track.list("order", 50),
-    ]);
-    const quizById = new Map(quizzes.map((quiz) => [quiz.id, quiz]));
-    const trackNames = new Map(tracks.map((track) => [track.id, track.title]));
-
-    return page.items.map((attempt) => {
-      const quiz = quizById.get(attempt.quiz_id);
-      return {
-        quiz_title: quiz?.title ?? "Simulado",
-        track_title: trackNames.get(quiz?.track_id) ?? "",
-        score: attempt.score,
-        correct_count: attempt.correct_count,
-        total: attempt.total,
-        duration_sec: attempt.duration_sec ?? 0,
-        finished_at: attempt.finished_at ?? null,
-      };
-    });
-  });
-
 /* ---------------- Notificações ---------------- */
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -344,7 +226,7 @@ export const listNotifications = createServerFn({ method: "GET" })
       });
     });
 
-    const titles = new Map(quizzes.map((quiz) => [quiz.id, quiz.title]));
+    const titles = new Map([GENERAL, ...quizzes].map((quiz) => [quiz.id, quiz.title]));
     const tried = new Set(attempts.map((attempt) => attempt.quiz_id));
     quizzes.forEach((quiz) => {
       if (tried.has(quiz.id)) return;
@@ -352,7 +234,7 @@ export const listNotifications = createServerFn({ method: "GET" })
         id: `simulado-${quiz.id}`,
         kind: "quiz",
         title: "Simulado pendente",
-        detail: `${quiz.title} · ${quiz.duration_min} min`,
+        detail: quiz.title,
         to: "/cursos/simulados/$quizId",
         params: { quizId: quiz.id },
       });
@@ -555,7 +437,7 @@ export const getStudyStats = createServerFn({ method: "GET" })
         const quiz = quizById.get(attempt.quiz_id);
         return {
           id: attempt.id,
-          quiz_title: quiz?.title ?? "Simulado",
+          quiz_title: quizTitle(quiz, attempt.quiz_id),
           track_title: quiz?.track_id ? (trackById.get(quiz.track_id)?.title ?? null) : null,
           score: attempt.score,
           correct_count: attempt.correct_count ?? 0,

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { requireUserRoute } from "@/lib/auth-middleware";
+import { GENERAL } from "@/lib/quiz";
 
 // Ferramenta do Tutor: somente os dados de quem conversa, mesmo quando é administrador.
 export const Route = createFileRoute("/api/agent/my-progress")({
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/api/agent/my-progress")({
           entities.QuizAttempt.filter(mine, { sort: "-finished_at", limit: 20 }),
         ]);
         const done = new Set(progress.items.map((row) => row.lesson_id));
-        const quizTitles = new Map(quizzes.map((quiz) => [quiz.id, quiz.title]));
+        const quizTitles = new Map([GENERAL, ...quizzes].map((quiz) => [quiz.id, quiz.title]));
 
         return Response.json({
           student_name: context.user.full_name ?? null,

@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import GlassCard from "@/components/glass/GlassCard";
 import Segmented from "@/components/laboratorio/Segmented";
-import MonthlyTracksChart from "@/components/perfil/MonthlyTracksChart";
-import { buildEvolution } from "@/lib/evolution";
+import MonthlyTracksChart, { COLORS } from "@/components/perfil/MonthlyTracksChart";
+import PaceList from "@/components/perfil/PaceList";
+import { MAX_SERIES, buildEvolution } from "@/lib/evolution";
+import { cn } from "@/lib/utils";
 
 const PERIODS = [
   { id: 3, label: "3 meses" },
@@ -10,63 +12,74 @@ const PERIODS = [
   { id: 12, label: "12 meses" },
 ];
 const METRICS = [
+  { id: "percent", label: "Avanço" },
   { id: "lessons", label: "Aulas" },
   { id: "minutes", label: "Tempo" },
 ];
+const EXPLAIN = {
+  percent: "Quanto de cada trilha você concluiu em cada mês.",
+  lessons: "Aulas concluídas por mês em cada trilha.",
+  minutes: "Tempo de aulas e simulados por mês em cada trilha.",
+};
 
-function PaceList({ pace }) {
-  const top = pace[0].gain || 1;
-  return (
-    <ol className="mt-4 space-y-3.5">
-      {pace.map(({ id, title, gain, lessons, total }, i) => (
-        <li key={id}>
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="min-w-0 truncate text-[13px] font-semibold text-ink">{title}</span>
-            <span className="num shrink-0 text-[13px] font-semibold text-ink">+{gain}%</span>
-          </div>
-          <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-ink/10">
-            <div className={`h-full rounded-full ${i === 0 ? "bg-brand2" : "bg-ink"}`} style={{ width: `${(gain / top) * 100}%` }} />
-          </div>
-          <p className="mt-1 text-[11.5px] text-ink-muted">
-            {lessons} de {total} aulas concluídas no período
-          </p>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-/** Evolução mensal por trilha e as áreas que mais avançaram. */
+/** Barras mês a mês por trilha e as que mais avançaram. */
 export default function EvolutionPanel({ stats }) {
   const [months, setMonths] = useState(6);
-  const [metric, setMetric] = useState("lessons");
-  const { rows, series, pace } = useMemo(() => buildEvolution(stats, months, metric), [stats, months, metric]);
+  const [metric, setMetric] = useState("percent");
+  const [picked, setPicked] = useState(null);
+  const { rows, active, series, pace } = useMemo(
+    () => buildEvolution(stats, months, metric, picked),
+    [stats, months, metric, picked],
+  );
+  const shown = series.map(({ id }) => id);
+  const toggle = (id) => setPicked(shown.includes(id) ? shown.filter((item) => item !== id) : [...shown, id]);
 
   return (
     <GlassCard radius="lg" className="p-5 sm:p-7">
-      <h2 className="font-heading text-[18px] font-extrabold tracking-[-0.02em] text-ink">Evolução por área</h2>
-      <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-muted">
-        Compare mês a mês as trilhas em que você mais estudou.
-      </p>
+      <h2 className="font-heading text-[20px] font-extrabold tracking-[-0.02em] text-ink">Evolução por trilha</h2>
+      <p className="mt-1.5 text-[13px] leading-relaxed text-ink-muted">{EXPLAIN[metric]}</p>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        <Segmented options={PERIODS} value={months} onChange={setMonths} />
         <Segmented options={METRICS} value={metric} onChange={setMetric} />
+        <Segmented options={PERIODS} value={months} onChange={setMonths} />
       </div>
-      {series.length ? (
-        <div className="mt-5">
-          <MonthlyTracksChart rows={rows} series={series} metric={metric} />
-        </div>
+
+      {active.length ? (
+        <>
+          <div role="group" aria-label="Trilhas no gráfico" className="mt-5 flex flex-wrap gap-2">
+            {active.map(({ id, title }) => {
+              const position = shown.indexOf(id);
+              const on = position >= 0;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={on}
+                  disabled={on ? shown.length === 1 : shown.length >= MAX_SERIES}
+                  onClick={() => toggle(id)}
+                  className={cn(
+                    "inline-flex min-h-[40px] items-center gap-2 rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors",
+                    on ? "border-ink/40 text-ink" : "border-ink/15 text-ink-muted hover:text-ink disabled:opacity-45",
+                  )}
+                >
+                  <span className="h-2.5 w-2.5 rounded-full bg-ink/25" style={on ? { background: COLORS[position] } : undefined} />
+                  {title}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-5">
+            <MonthlyTracksChart rows={rows} series={series} metric={metric} />
+          </div>
+        </>
       ) : (
-        <p className="mt-5 rounded-[16px] border border-dashed border-ink/15 px-6 py-12 text-center text-[12.5px] text-ink-muted">
+        <p className="mt-5 rounded-[16px] border border-dashed border-ink/15 px-6 py-12 text-center text-[13px] text-ink-muted">
           Nenhuma atividade neste período. Conclua uma aula para ver sua evolução aqui.
         </p>
       )}
+
       {pace.length ? (
-        <div className="mt-7 border-t border-ink/10 pt-5">
-          <h3 className="font-heading text-[15px] font-extrabold tracking-[-0.01em] text-ink">Onde você avança mais rápido</h3>
-          <p className="mt-1 text-[12.5px] text-ink-muted">
-            {pace[0].title} lidera: a barra mostra quanto da trilha foi concluído no período.
-          </p>
+        <div className="mt-7 border-t border-ink/10 pt-6">
+          <h3 className="font-heading text-[17px] font-extrabold tracking-[-0.02em] text-ink">Onde você avança mais rápido</h3>
           <PaceList pace={pace} />
         </div>
       ) : null}

@@ -11,10 +11,10 @@ export default function QuestionCard({ question, index, total, chosen, onChoose 
 
   return (
     <GlassCard radius="lg" className="p-5 sm:p-6">
-      <p className="num text-[10px] font-bold uppercase tracking-[0.18em] text-ink-muted">
+      <p className="text-[13px] font-semibold text-ink-muted">
         Questão {index + 1} de {total}
       </p>
-      <p className="mt-2.5 font-heading text-[15.5px] font-bold leading-snug text-ink">{question.statement}</p>
+      <p className="mt-2 font-heading text-[18px] font-bold leading-snug text-ink">{question.statement}</p>
 
       <div className="mt-4 space-y-2">
         {options.map((option) => {
@@ -37,7 +37,7 @@ export default function QuestionCard({ question, index, total, chosen, onChoose 
               >
                 {option.letter}
               </span>
-              <span className="min-w-0 text-[13px] leading-relaxed text-ink-soft">{option.text}</span>
+              <span className="min-w-0 text-[14.5px] leading-relaxed text-ink-soft">{option.text}</span>
             </button>
           );
         })}

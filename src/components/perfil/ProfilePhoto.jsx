@@ -10,8 +10,8 @@ const MAX_MB = 5;
 const ACTION =
   "inline-flex min-h-[40px] items-center gap-1.5 text-[12.5px] font-semibold text-ink-soft transition-colors hover:text-ink disabled:opacity-50";
 
-/** Foto de perfil em armazenamento privado, com troca e remoção. */
-export default function ProfilePhoto({ initial }) {
+/** Foto de perfil em armazenamento privado, com troca e remoção ao lado de `children`. */
+export default function ProfilePhoto({ initial, children }) {
   const inputRef = useRef(null);
   const { user, refresh } = useAuth();
   const uri = user?.photo_uri;
@@ -44,8 +44,8 @@ export default function ProfilePhoto({ initial }) {
   };
 
   return (
-    <div className="flex shrink-0 flex-col items-center">
-      <span className="grid h-20 w-20 place-items-center overflow-hidden rounded-full bg-brand font-heading text-[28px] font-extrabold text-brand-ink">
+    <div className="flex items-center gap-5">
+      <span className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full bg-brand font-heading text-[28px] font-extrabold text-brand-ink">
         {change.isPending ? (
           <Loader2 className="h-6 w-6 animate-spin" strokeWidth={2} />
         ) : uri && url ? (
@@ -55,7 +55,9 @@ export default function ProfilePhoto({ initial }) {
         )}
       </span>
       <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} className="hidden" />
-      <div className="mt-1 flex items-center gap-3">
+      <div className="min-w-0 flex-1">
+        {children}
+        <div className="mt-1 flex items-center gap-3">
         <button type="button" className={ACTION} disabled={change.isPending} onClick={() => inputRef.current.click()}>
           <Camera className="h-3.5 w-3.5" strokeWidth={2} />
           {uri ? "Trocar" : "Adicionar foto"}
@@ -65,6 +67,7 @@ export default function ProfilePhoto({ initial }) {
             <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
           </button>
         ) : null}
+        </div>
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 export default function NumberField({ label, unit, value, onChange, hint }) {
   return (
     <div>
-      <Label className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-ink-muted">{label}</Label>
+      <Label className="text-[12.5px] font-semibold text-ink-soft">{label}</Label>
       <div className="mt-1.5 flex items-center gap-2 rounded-[14px] border border-ink/12 bg-ink/[0.04] px-3 focus-within:border-brand/50">
         <Input
           value={value}
