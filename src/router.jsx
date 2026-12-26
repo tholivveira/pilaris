@@ -11,7 +11,10 @@ export function getRouter() {
     routeTree,
     context: { queryClient },
     defaultPreload: "intent",
-    defaultPreloadStaleTime: 0,
+    // Reaproveita os dados por 30 s: sem isso, cada passada do cursor num link relê tudo.
+    // Quem grava chama router.invalidate(), que descarta esse cache.
+    defaultPreloadStaleTime: 30_000,
+    defaultStaleTime: 30_000,
     defaultErrorComponent: DefaultCatchBoundary,
     defaultNotFoundComponent: () => <NotFound />,
     scrollRestoration: true,

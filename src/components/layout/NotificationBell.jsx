@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Bell, BookOpen, ChevronRight, FileCheck2, Trash2, TrendingUp, Trophy } from "lucide-react";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ const ICONS = {
 };
 
 export default function NotificationBell() {
+  const client = useQueryClient();
   const [open, setOpen] = useState(false);
   const fetchNotifications = useServerFn(listNotifications);
   const { data, isLoading, refetch } = useQuery({
@@ -27,7 +28,19 @@ export default function NotificationBell() {
   const dismiss = useMutation({
     mutationFn: async (ids) => {
       await sendDismiss({ data: { ids } });
-      await refetch();
+      // Há avisos além dos exibidos: busca de novo para completar a lista.
+      if (data.ids.length > data.items.length && ids.length < data.ids.length) {
+        await refetch();
+        return;
+      }
+      client.setQueryData(["notifications"], (current) => {
+        const left = current.items.filter((item) => !ids.includes(item.id));
+        return {
+          items: left,
+          ids: current.ids.filter((id) => !ids.includes(id)),
+          pending: left.filter((item) => item.kind === "lesson" || item.kind === "quiz").length,
+        };
+      });
     },
     onError: () => toast.error("Não foi possível apagar. Tente de novo."),
   });

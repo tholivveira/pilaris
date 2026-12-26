@@ -13,23 +13,21 @@ export const listBooks = createServerFn({ method: "GET" })
     const { Book } = context.getBase44().entities;
     const q = (data.q ?? "").trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const search = q ? { $or: ["title", "author", "shelf"].map((field) => ({ [field]: { $regex: q, $options: "i" } })) } : {};
-    const shelf = data.shelf ? { shelf: data.shelf } : {};
-    const level = data.level ? { level: data.level } : {};
 
-    const [page, names, byShelf, byLevel] = await Promise.all([
-      Book.filter({ ...search, ...shelf, ...level }, { sort: "shelf_order", limit: 200 }),
+    // Uma leitura do acervo serve à lista e às contagens dos dois filtros.
+    const [page, names] = await Promise.all([
+      Book.filter(search, { sort: "shelf_order", limit: 500 }),
       Book.aggregate({ groupBy: "shelf", min: ["shelf_order"] }),
-      Book.aggregate({ query: { ...search, ...level }, groupBy: "shelf" }),
-      Book.aggregate({ query: { ...search, ...shelf }, groupBy: "level" }),
     ]);
-    const countOf = (rows, field, id) => rows.find((row) => row[field] === id)?.count ?? 0;
+    const inShelf = page.items.filter((book) => !data.shelf || book.shelf === data.shelf);
+    const inLevel = page.items.filter((book) => !data.level || book.level === data.level);
 
     return {
-      books: page.items,
+      books: inShelf.filter((book) => !data.level || book.level === data.level),
       shelves: names.rows
         .sort((a, b) => a.min_shelf_order - b.min_shelf_order)
-        .map((row) => ({ id: row.shelf, count: countOf(byShelf.rows, "shelf", row.shelf) })),
-      levels: LEVELS.map((id) => ({ id, count: countOf(byLevel.rows, "level", id) })),
+        .map((row) => ({ id: row.shelf, count: inLevel.filter((book) => book.shelf === row.shelf).length })),
+      levels: LEVELS.map((id) => ({ id, count: inShelf.filter((book) => book.level === id).length })),
     };
   });
 
