@@ -7,6 +7,7 @@ import { MATERIALS, SAFETY, sectionLabel } from "./materials.js";
 import { equilibriumRows, responseBlock, serviceChecks } from "./memorial-checks.js";
 import { memberNames } from "./model.js";
 import { loadResponse, microstrain } from "./response.js";
+import { numberSections } from "./sections.js";
 import { analyze } from "./static.js";
 
 const SUPPORTS = { fixed: "Engaste", pinned: "Apoio fixo", roller: "Apoio móvel" };
@@ -60,7 +61,8 @@ function memberSheet(item, member, name) {
   };
 }
 
-export function buildMemorial(model) {
+/** Seções do memorial: a primeira é a conclusão e a última, as hipóteses. */
+export function memorialBlocks(model) {
   const result = analyze(model);
   if (!result.ok) throw new Error(result.reason);
   const names = memberNames(model);
@@ -87,7 +89,7 @@ export function buildMemorial(model) {
     members.some((item) => item.cracks) ? "Há concreto tracionado acima da resistência à tração: a armadura precisa ser dimensionada à parte." : "",
   ].join(" ");
 
-  const blocks = [
+  return [
     {
       numbered: true,
       heading: "Conclusão",
@@ -189,18 +191,14 @@ export function buildMemorial(model) {
     ...ordered.map((item) => memberSheet(item, byId.get(item.id), names.get(item.id))),
     { numbered: true, heading: "Hipóteses e limitações", text: STATIC_HYPOTHESES },
   ];
-  let section = 0;
-  const numbered = blocks.map((block) => {
-    if (!block.numbered) return block;
-    section += 1;
-    return { ...block, heading: `${section}. ${block.heading}` };
-  });
+}
 
+export function buildMemorial(model) {
   const name = model.name?.trim();
   return {
     title: "Memorial de cálculo",
     subtitle: name || "Estrutura do editor",
-    blocks: numbered,
+    blocks: numberSections(memorialBlocks(model)),
     note: STUDY_NOTE,
     filename: `pilaris-memorial-${fileSlug(name ?? "")}`,
     meta: "Editor de estruturas",

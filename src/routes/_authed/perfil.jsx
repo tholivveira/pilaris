@@ -4,10 +4,16 @@ import EvolutionPanel from "@/components/perfil/EvolutionPanel";
 import StatsPanel from "@/components/perfil/StatsPanel";
 import AppearancePanel from "@/components/perfil/AppearancePanel";
 import { getStudyStats } from "@/lib/server-fns";
+import { settleReading } from "@/lib/study-metrics";
 
 export const Route = createFileRoute("/_authed/perfil")({
   head: () => ({ meta: [{ title: "Perfil · Pilaris" }] }),
-  loader: () => getStudyStats(),
+  loader: async () => {
+    const stats = await getStudyStats();
+    const activity = settleReading(stats.activity);
+    const minutes = activity.reduce((total, item) => total + (item.minutes || 0), 0);
+    return { ...stats, activity, totals: { ...stats.totals, minutes } };
+  },
   component: PerfilPage,
 });
 

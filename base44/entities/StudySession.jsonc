@@ -1,0 +1,77 @@
+{
+  "name": "StudySession",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Dia do estudo, no fuso do aluno"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "aula",
+        "laboratorio"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "seconds": {
+      "type": "number",
+      "default": 0,
+      "description": "Tempo ativo na tela"
+    },
+    "calcs": {
+      "type": "number",
+      "default": 0,
+      "description": "C\u00e1lculos feitos no Laborat\u00f3rio"
+    }
+  },
+  "required": [
+    "date",
+    "kind"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

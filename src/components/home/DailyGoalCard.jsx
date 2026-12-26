@@ -3,10 +3,11 @@ import ProgressBar from "@/components/glass/ProgressBar";
 import FuelBurner from "@/components/home/FuelBurner";
 import GoalDialog from "@/components/home/GoalDialog";
 import StreakBadge from "@/components/home/StreakBadge";
+import { useToday } from "@/hooks/use-today";
 
-export default function DailyGoalCard({ goal }) {
-  const burned = Math.min(goal.minutes / goal.goal, 1);
-  const remaining = Math.max(goal.goal - goal.minutes, 0);
+export default function DailyGoalCard({ streak }) {
+  const { items, burned } = useToday();
+  const percent = Math.floor(burned * 100);
 
   return (
     <GlassCard className="flex items-center gap-4 p-4">
@@ -14,30 +15,28 @@ export default function DailyGoalCard({ goal }) {
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-ink-muted">Meta do dia</p>
-          <StreakBadge days={goal.streakDays} />
+          <h2 className="font-heading text-[14px] font-extrabold text-ink">Meta do dia</h2>
+          <StreakBadge days={streak} />
         </div>
-
-        <p className="mt-3 font-heading text-[26px] font-extrabold tracking-[-0.03em] text-ink">
-          <span className="num">{goal.minutes}</span>
-          <span className="num text-ink-muted"> / {goal.goal}</span>
-          <span className="ml-1.5 font-heading text-[13px] font-semibold tracking-normal text-ink-muted">min</span>
+        <p className="num mt-1 text-[28px] font-semibold leading-tight text-ink">{percent}%</p>
+        <p className="text-[12px] leading-relaxed text-ink-muted">
+          {burned >= 1 ? "Todo o combustível de hoje foi queimado." : "Aulas e cálculos alimentam a chama."}
         </p>
 
-        <ProgressBar value={Math.round(burned * 100)} tone="accent" className="mt-3 h-2" />
-        <p className="mt-2.5 text-[12px] leading-relaxed text-ink-muted">
-          {remaining > 0
-            ? `Combustível para mais ${remaining} min. Estude para alimentar a chama.`
-            : "Todo o combustível de hoje foi queimado. Meta concluída."}
-        </p>
-
-        <div className="mt-3 flex items-baseline justify-between text-[12.5px] font-semibold text-ink-soft">
-          Aulas concluídas hoje
-          <span className="num text-ink">
-            {goal.lessons} / {goal.lessonsGoal}
-          </span>
-        </div>
-        <ProgressBar value={Math.min(100, Math.round((goal.lessons / goal.lessonsGoal) * 100))} className="mt-2 h-1.5" />
+        <ul className="mt-3 space-y-2.5">
+          {items.map((item) => (
+            <li key={item.id}>
+              <div className="flex items-baseline justify-between gap-2 text-[12px] font-semibold text-ink-soft">
+                {item.label}
+                <span className="num shrink-0 text-ink">
+                  {item.value}/{item.goal}
+                  {item.id === "minutes" ? " min" : ""}
+                </span>
+              </div>
+              <ProgressBar value={Math.round((item.value / item.goal) * 100)} tone="accent" className="mt-1.5" />
+            </li>
+          ))}
+        </ul>
         <div className="mt-1.5">
           <GoalDialog />
         </div>

@@ -4,8 +4,10 @@ import GlassCard from "@/components/glass/GlassCard";
 import AnnotatedArticle from "@/components/cursos/AnnotatedArticle";
 import LessonToolbar from "@/components/cursos/LessonToolbar";
 import LessonActions from "@/components/cursos/LessonActions";
+import GoalStrip from "@/components/home/GoalStrip";
 import NotesPanel from "@/components/notas/NotesPanel";
 import { useFocusMode } from "@/hooks/use-focus-mode";
+import { useStudyTimer } from "@/hooks/use-study-timer";
 import { useSourceNotes } from "@/hooks/use-notes";
 import { getLesson } from "@/lib/server-fns";
 
@@ -25,6 +27,7 @@ export const Route = createFileRoute("/_authed/cursos/$trackId_/$lessonId")({
 
 function LessonPage() {
   const { lesson, track, position, total, prev, next, status } = Route.useLoaderData();
+  useStudyTimer("aula");
   const focus = useFocusMode();
   const [annotating, setAnnotating] = useState(false);
   const { notes } = useSourceNotes(lesson.id);
@@ -40,6 +43,8 @@ function LessonPage() {
         noteCount={notes.length}
         onAnnotate={() => setAnnotating((value) => !value)}
       />
+
+      <GoalStrip />
 
       <GlassCard radius="lg" className="p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-muted">

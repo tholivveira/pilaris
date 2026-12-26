@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import GlassCard from "@/components/glass/GlassCard";
@@ -11,6 +12,7 @@ import { setLessonStatus } from "@/lib/server-fns";
 export default function LessonActions({ lesson, prev, next, status }) {
   const navigate = useNavigate();
   const router = useRouter();
+  const client = useQueryClient();
   const persist = useServerFn(setLessonStatus);
   const [pending, setPending] = useState(false);
   const done = status === "concluida";
@@ -19,6 +21,7 @@ export default function LessonActions({ lesson, prev, next, status }) {
     setPending(true);
     try {
       await persist({ data: { lessonId: lesson.id, trackId: lesson.track_id, done: doneValue } });
+      client.invalidateQueries({ queryKey: ["today"] });
       await router.invalidate();
     } finally {
       setPending(false);

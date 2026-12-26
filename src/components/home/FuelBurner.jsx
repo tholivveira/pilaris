@@ -1,23 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { createFlame } from "@/lib/flame";
+import { useEffect, useState } from "react";
+import { useFlame } from "@/hooks/use-flame";
 
 /** Chama alimentada por um reservatório: `burned` (0..1) é a parte da meta já consumida. */
 export default function FuelBurner({ burned }) {
-  const canvasRef = useRef(null);
-  const flameRef = useRef(null);
+  const canvasRef = useFlame(burned);
   const [level, setLevel] = useState(100);
 
   useEffect(() => {
-    const flame = createFlame(canvasRef.current);
-    flameRef.current = flame;
-    return () => {
-      flameRef.current = null;
-      flame?.dispose();
-    };
-  }, []);
-
-  useEffect(() => {
-    flameRef.current?.setPower(burned);
     // O tanque começa cheio e esvazia até o nível atual.
     const timer = window.setTimeout(() => setLevel((1 - burned) * 100), 250);
     return () => window.clearTimeout(timer);

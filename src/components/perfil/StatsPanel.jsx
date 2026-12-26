@@ -27,7 +27,7 @@ export default function StatsPanel({ stats, userName }) {
           <PerformanceReportButton stats={stats} name={userName} />
         </div>
         <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-muted">
-          Evolução e tempo dedicado, calculados a partir das aulas concluídas e dos simulados.
+          Evolução e tempo dedicado, somando aulas, simulados e o tempo no Laboratório.
         </p>
 
         <div className="mt-5 grid grid-cols-3 divide-x divide-ink/10">

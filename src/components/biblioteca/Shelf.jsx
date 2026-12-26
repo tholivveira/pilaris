@@ -1,9 +1,12 @@
+import BookSpine from "@/components/biblioteca/BookSpine";
 import BookTile from "@/components/biblioteca/BookTile";
 import { shelfInfo } from "@/lib/shelves";
+import { cn } from "@/lib/utils";
 
 /** Estante de uma categoria: placa com o tema e tantas prateleiras quantas os livros pedirem. */
-export default function Shelf({ name, books, reading }) {
+export default function Shelf({ name, books, reading, spines = false }) {
   const { icon: Icon, hint } = shelfInfo(name);
+  const Item = spines ? BookSpine : BookTile;
 
   return (
     <section className="bookcase">
@@ -17,9 +20,9 @@ export default function Shelf({ name, books, reading }) {
           {books.length} {books.length === 1 ? "livro" : "livros"}
         </p>
       </div>
-      <div className="bookcase-shelves px-2 sm:px-4">
+      <div className={cn("bookcase-shelves px-2 sm:px-4", spines && "bookcase-spines")}>
         {books.map((book) => (
-          <BookTile key={book.id} book={book} page={reading[book.id]} />
+          <Item key={book.id} book={book} page={reading[book.id]} />
         ))}
       </div>
     </section>

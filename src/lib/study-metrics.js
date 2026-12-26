@@ -18,7 +18,36 @@ export function minutesOn(activity, key) {
   );
 }
 
-export const lessonsOn = (activity, key) => activity.filter((item) => item.lesson && dayKey(item.at) === key).length;
+/**
+ * Ler e depois concluir a mesma aula não conta em dobro: em cada dia vale o maior
+ * entre o tempo de leitura e a duração das aulas concluídas.
+ */
+export function settleReading(activity) {
+  const read = new Map();
+  const finished = new Map();
+  activity.forEach((item) => {
+    const sums = item.reading ? read : item.lesson ? finished : null;
+    if (!sums) return;
+    const key = dayKey(item.at);
+    sums.set(key, (sums.get(key) ?? 0) + item.minutes);
+  });
+  const extra = [...read]
+    .map(([key, minutes]) => ({ at: `${key}T12:00:00`, minutes: minutes - (finished.get(key) ?? 0), track_id: null }))
+    .filter((item) => item.minutes > 0);
+  return [...activity.filter((item) => !item.reading), ...extra];
+}
+
+/** Metas do dia e a média delas, que é a força da chama (0 a 1). Meta zero fica de fora. */
+export function dailyGoal(activity, goals) {
+  const sum = (value) => activity.reduce((total, item) => total + (value(item) || 0), 0);
+  const items = [
+    { id: "minutes", label: "Tempo de estudo", unit: "min", value: Math.floor(sum((item) => item.minutes)), goal: goals.minutes },
+    { id: "lessons", label: "Aulas concluídas", unit: "aulas", value: sum((item) => item.lesson), goal: goals.lessons },
+    { id: "calcs", label: "Cálculos no Laboratório", unit: "cálculos", value: sum((item) => item.calcs), goal: goals.calcs },
+  ].filter((item) => item.goal > 0);
+  const burned = items.reduce((total, item) => total + Math.min(item.value / item.goal, 1), 0) / items.length;
+  return { items, burned };
+}
 
 export function streakDays(activity) {
   const keys = new Set(activity.map((item) => dayKey(item.at)).filter(Boolean));

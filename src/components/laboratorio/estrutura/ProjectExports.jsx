@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { buildMemorial } from "@/lib/frame/memorial";
 import { buildPerformance } from "@/lib/frame/performance";
+import { buildProject } from "@/lib/frame/project";
 
 /** Documentos do projeto aberto. `simulation` traz as cargas ajustadas na tela de cargas dinâmicas. */
 export default function ProjectExports({ model, onName, simulation }) {
@@ -22,11 +23,12 @@ export default function ProjectExports({ model, onName, simulation }) {
         />
       </div>
       <div className="flex flex-wrap gap-2">
-        <ReportButton label="Memorial de cálculo" variant="primary" build={() => buildMemorial(model)} />
+        <ReportButton label="Relatório completo" variant="primary" build={() => buildProject(model, simulation)} />
+        <ReportButton label="Memorial de cálculo" build={() => buildMemorial(model)} />
         <ReportButton label="Desempenho estrutural" build={() => buildPerformance(model, simulation)} />
       </div>
       <p className="text-[12px] leading-relaxed text-ink-muted">
-        O memorial traz a conclusão, cada viga e pilar com tensões, deformações e contas, flechas, esbeltez e as curvas de carga. O desempenho simula máquina, impacto, veículo, rajada e sismo
+        O relatório completo reúne os outros dois: o desenho e as contas de cada viga e pilar, com tensões e deformações, e as simulações de máquina, impacto, veículo, rajada e sismo
         {simulation ? " com os valores ajustados nesta tela." : " com valores padrão; ajuste-os em Cargas dinâmicas."}
       </p>
     </GlassCard>

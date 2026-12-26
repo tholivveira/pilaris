@@ -10,13 +10,13 @@ const ownMark = async (context, bookId) => {
   return page.items[0] ?? null;
 };
 
-/** Página marcada em cada livro: { [bookId]: página }. */
+/** Página marcada em cada livro: { [bookId]: página }, da leitura mais recente para a mais antiga. */
 export const listReading = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const page = await context
       .getBase44()
-      .entities.ReadingProgress.filter({ created_by_id: context.user.id }, { limit: 500 });
+      .entities.ReadingProgress.filter({ created_by_id: context.user.id }, { sort: "-updated_date", limit: 500 });
     return Object.fromEntries(page.items.map((item) => [item.book_id, item.page]));
   });
 

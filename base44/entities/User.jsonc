@@ -28,6 +28,10 @@
     "daily_goal_lessons": {
       "type": "number",
       "description": "Meta di\u00e1ria de aulas conclu\u00eddas"
+    },
+    "daily_goal_calcs": {
+      "type": "number",
+      "description": "Meta di\u00e1ria de c\u00e1lculos no Laborat\u00f3rio"
     }
   },
   "required": [

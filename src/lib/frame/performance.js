@@ -7,6 +7,7 @@ import { DYNAMIC_LOADS, targetMember } from "./excitation.js";
 import { STATIC_HYPOTHESES, STUDY_NOTE, dynamicHypotheses } from "./hypotheses.js";
 import { fileSlug, status } from "./memorial.js";
 import { memberNames } from "./model.js";
+import { numberSections } from "./sections.js";
 import { analyze } from "./static.js";
 
 export const DEFAULT_LOADS = Object.fromEntries(
@@ -39,9 +40,9 @@ function envelope(sim) {
   return [...peaks];
 }
 
-function simulationBlocks({ load, params, sim }, index, { model, names, props }) {
-  const title = `${index}. ${load.label}`;
-  if (!sim.ok) return [{ heading: title, text: `${settings(load, params)}. Simulação não realizada: ${sim.reason}` }];
+function simulationBlocks({ load, params, sim }, { model, names, props }) {
+  const title = `Simulação: ${load.label.toLowerCase()}`;
+  if (!sim.ok) return [{ numbered: true, heading: title, text: `${settings(load, params)}. Simulação não realizada: ${sim.reason}` }];
 
   const instant = sim.critical?.t ?? 0;
   const frame = Math.min(sim.frames.length - 1, Math.round((instant / sim.duration) * (sim.frames.length - 1)));
@@ -50,6 +51,7 @@ function simulationBlocks({ load, params, sim }, index, { model, names, props })
   return [
     {
       newPage: true,
+      numbered: true,
       heading: title,
       kpis: [
         { label: "Uso máximo", value: fmt(sim.maxUtil * 100, 0), unit: "%" },
@@ -77,7 +79,8 @@ function simulationBlocks({ load, params, sim }, index, { model, names, props })
   ];
 }
 
-export async function buildPerformance(model, { values = DEFAULT_LOADS, damping = 5, realistic = true, target = null } = {}) {
+/** Roda todas as cargas dinâmicas e monta as seções usadas nos relatórios. */
+export async function dynamicSections(model, { values = DEFAULT_LOADS, damping = 5, realistic = true, target = null } = {}) {
   const result = analyze(model);
   if (!result.ok) throw new Error(result.reason);
   const names = memberNames(model);
@@ -94,12 +97,7 @@ export async function buildPerformance(model, { values = DEFAULT_LOADS, damping 
   const failed = done.filter(({ sim }) => sim.maxUtil > 1);
   const worst = done.reduce((best, run) => (!best || run.sim.maxUtil > best.sim.maxUtil ? run : best), null);
   const frequencies = done[0]?.sim.frequencies ?? [];
-  const { critical, members } = result;
-  const name = model.name?.trim();
   const verdict = [
-    critical.util > 1
-      ? `Com as cargas permanentes, ${names.get(critical.id)} já passa do limite, com ${fmt(critical.util * 100, 0)}% da capacidade.`
-      : `Com as cargas permanentes, a peça mais solicitada é ${names.get(critical.id)}, com ${fmt(critical.util * 100, 0)}% da capacidade.`,
     done.length
       ? failed.length
         ? `A estrutura não resiste a: ${failed.map(({ load }) => load.label.toLowerCase()).join(", ")}.`
@@ -109,19 +107,9 @@ export async function buildPerformance(model, { values = DEFAULT_LOADS, damping 
   ].filter(Boolean).join(" ");
 
   const context = { model, names, props };
-  const blocks = [
-    {
-      heading: "1. Conclusão",
-      kpis: [
-        { label: "Uso com cargas permanentes", value: fmt(critical.util * 100, 0), unit: "%" },
-        { label: "Maior uso dinâmico", value: worst ? fmt(worst.sim.maxUtil * 100, 0) : "-", unit: worst ? "%" : "" },
-        { label: "Frequência natural", value: frequencies.length ? fmt(frequencies[0], 2) : "-", unit: frequencies.length ? "Hz" : "" },
-      ],
-      text: verdict,
-    },
-    { heading: "2. Estrutura avaliada", figure: { ...frameFigure({ model, names, mode: "geometria" }), caption: "Cotas em metros, de eixo a eixo." } },
-    {
-      heading: "3. Comparação das simulações",
+  const comparison = {
+      numbered: true,
+      heading: "Comparação das simulações",
       table: {
         head: ["Carga", "Parâmetros", "Uso (%)", "Barra crítica", "Oscilação (mm)", "Amplif.", "Carga limite", "Resultado"],
         widths: [0.9, 2.3, 0.7, 0.8, 1, 0.8, 1.1, 1.1],
@@ -138,9 +126,43 @@ export async function buildPerformance(model, { values = DEFAULT_LOADS, damping 
         ),
       },
       text: `Amortecimento de ${fmt(damping, 1)}%, comportamento ${realistic ? "realista" : "simplificado"}.${frequencies.length ? ` Frequências naturais: ${frequencies.map((hz) => `${fmt(hz, 2)} Hz`).join(", ")}.` : ""}`,
-    },
+  };
+
+  return {
+    verdict,
+    resists: !failed.length,
+    kpis: [
+      { label: "Maior uso dinâmico", value: worst ? fmt(worst.sim.maxUtil * 100, 0) : "-", unit: worst ? "%" : "" },
+      { label: "Frequência natural", value: frequencies.length ? fmt(frequencies[0], 2) : "-", unit: frequencies.length ? "Hz" : "" },
+    ],
+    comparison,
+    simulations: runs.flatMap((run) => simulationBlocks(run, context)),
+    hypotheses: { heading: "Hipóteses das simulações", text: dynamicHypotheses(realistic) },
+  };
+}
+
+export async function buildPerformance(model, options) {
+  const dynamic = await dynamicSections(model, options);
+  const { critical, members } = analyze(model);
+  const names = memberNames(model);
+  const name = model.name?.trim();
+  const permanent =
+    critical.util > 1
+      ? `Com as cargas permanentes, ${names.get(critical.id)} já passa do limite, com ${fmt(critical.util * 100, 0)}% da capacidade.`
+      : `Com as cargas permanentes, a peça mais solicitada é ${names.get(critical.id)}, com ${fmt(critical.util * 100, 0)}% da capacidade.`;
+
+  const blocks = [
     {
-      heading: "4. Desempenho com as cargas permanentes",
+      numbered: true,
+      heading: "Conclusão",
+      kpis: [{ label: "Uso com cargas permanentes", value: fmt(critical.util * 100, 0), unit: "%" }, ...dynamic.kpis],
+      text: `${permanent} ${dynamic.verdict}`,
+    },
+    { numbered: true, heading: "Estrutura avaliada", figure: { ...frameFigure({ model, names, mode: "geometria" }), caption: "Cotas em metros, de eixo a eixo." } },
+    dynamic.comparison,
+    {
+      numbered: true,
+      heading: "Desempenho com as cargas permanentes",
       figure: { ...frameFigure({ model, names, members, mode: "tensoes" }), caption: "Laranja: tração. Cinza-escuro: compressão. Vermelho: acima da resistência." },
       table: {
         head: ["Barra", "Tensão (MPa)", "Desloc. (mm)", "Uso por tensão (%)", "Uso por flambagem (%)", "Situação"],
@@ -151,15 +173,15 @@ export async function buildPerformance(model, { values = DEFAULT_LOADS, damping 
         ]),
       },
     },
-    ...runs.flatMap((run, k) => simulationBlocks(run, k + 5, context)),
+    ...dynamic.simulations,
     { heading: "Hipóteses das cargas permanentes", text: STATIC_HYPOTHESES },
-    { heading: "Hipóteses das simulações", text: dynamicHypotheses(realistic) },
+    dynamic.hypotheses,
   ];
 
   return {
     title: "Desempenho estrutural",
     subtitle: name || "Estrutura do editor",
-    blocks,
+    blocks: numberSections(blocks),
     note: STUDY_NOTE,
     filename: `pilaris-desempenho-${fileSlug(name ?? "")}`,
     meta: "Cargas dinâmicas",

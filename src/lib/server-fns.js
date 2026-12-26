@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { sessionActivity } from "@/lib/sessions";
 import { LEVELS } from "@/lib/shelves";
 
 // Acervo da Biblioteca, com a contagem de cada filtro já considerando os demais.
@@ -396,13 +397,14 @@ export const getDashboard = createServerFn({ method: "GET" })
     const base44 = context.getBase44();
     // Só os registros do próprio aluno, senão as metas de um administrador somariam os de todos.
     const mine = { created_by_id: context.user.id };
-    const [tracks, lessons, { items: progress }, quizzes, { items: attempts }, books] = await Promise.all([
+    const [tracks, lessons, { items: progress }, quizzes, { items: attempts }, books, { items: sessions }] = await Promise.all([
       base44.entities.Track.list("order", 50),
       base44.entities.Lesson.list("order", 500),
       base44.entities.LessonProgress.filter(mine, { sort: "-updated_date", limit: 500 }),
       base44.entities.Quiz.list("order", 50),
       base44.entities.QuizAttempt.filter(mine, { sort: "-finished_at", limit: 100 }),
       base44.entities.Book.list("shelf_order", 50),
+      base44.entities.StudySession.filter(mine, { sort: "-date", limit: 120 }),
     ]);
 
     const statusById = new Map(progress.map((row) => [row.lesson_id, row.status]));
@@ -461,7 +463,10 @@ export const getDashboard = createServerFn({ method: "GET" })
         quizzes_pending: quizzes.filter((quiz) => !attempts.some((attempt) => attempt.quiz_id === quiz.id)).length,
       },
       active,
-      activity: activity.slice(0, 60),
+      activity: [
+        ...activity.sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 60),
+        ...sessionActivity(sessions),
+      ],
       reading: book
         ? {
             id: book.id,
@@ -483,12 +488,13 @@ export const getStudyStats = createServerFn({ method: "GET" })
     const base44 = context.getBase44();
     // Só os registros do próprio aluno: administradores enxergam os de todos.
     const own = { created_by_id: context.user.id };
-    const [tracks, lessons, { items: progress }, quizzes, { items: attempts }] = await Promise.all([
+    const [tracks, lessons, { items: progress }, quizzes, { items: attempts }, { items: sessions }] = await Promise.all([
       base44.entities.Track.list("order", 50),
       base44.entities.Lesson.list("order", 500),
       base44.entities.LessonProgress.filter(own, { sort: "-updated_date", limit: 500 }),
       base44.entities.Quiz.list("order", 50),
       base44.entities.QuizAttempt.filter(own, { sort: "-finished_at", limit: 200 }),
+      base44.entities.StudySession.filter(own, { sort: "-date", limit: 400 }),
     ]);
 
     const lessonById = new Map(lessons.map((lesson) => [lesson.id, lesson]));
@@ -516,6 +522,8 @@ export const getStudyStats = createServerFn({ method: "GET" })
         track_id: quizById.get(attempt.quiz_id)?.track_id ?? null,
       });
     });
+
+    activity.push(...sessionActivity(sessions));
 
     const trackRows = tracks.map((track) => {
       const own = lessons.filter((lesson) => lesson.track_id === track.id);

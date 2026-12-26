@@ -74,6 +74,7 @@ export function createFlame(canvas) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let target = 0;
   let power = 0;
+  let burst = 0;
   let frame = 0;
 
   const draw = (now) => {
@@ -88,7 +89,8 @@ export function createFlame(canvas) {
     power = reduced ? target : power + (target - power) * 0.025;
     gl.uniform2f(uniforms.size, width, height);
     gl.uniform1f(uniforms.time, reduced ? 2 : (now / 1000) % 600);
-    gl.uniform1f(uniforms.power, power);
+    burst *= 0.985;
+    gl.uniform1f(uniforms.power, Math.min(1, power + burst));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (!reduced) frame = requestAnimationFrame(draw);
   };
@@ -106,6 +108,10 @@ export function createFlame(canvas) {
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(draw);
       }
+    },
+    /** Labareda curta, que some sozinha. */
+    flare() {
+      if (!reduced) burst = 0.55;
     },
     dispose() {
       cancelAnimationFrame(frame);

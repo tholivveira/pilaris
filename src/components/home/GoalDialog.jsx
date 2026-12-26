@@ -8,12 +8,14 @@ import { useDailyGoals } from "@/hooks/use-daily-goals";
 function GoalForm({ goals, onClose }) {
   const [minutes, setMinutes] = useState(goals.minutes);
   const [lessons, setLessons] = useState(goals.lessons);
+  const [calcs, setCalcs] = useState(goals.calcs);
 
   return (
     <div className="space-y-5">
       <ParamSlider label="Tempo de estudo" unit="min" min={10} max={240} step={5} value={minutes} onChange={(value) => setMinutes(Math.round(value))} />
-      <ParamSlider label="Aulas concluídas" unit="aulas" min={1} max={10} value={lessons} onChange={(value) => setLessons(Math.round(value))} />
-      <GlassButton size="sm" disabled={goals.save.isPending} onClick={() => goals.save.mutate({ minutes, lessons }, { onSuccess: onClose })}>
+      <ParamSlider label="Aulas concluídas" unit="aulas" min={0} max={10} value={lessons} onChange={(value) => setLessons(Math.round(value))} />
+      <ParamSlider label="Cálculos no Laboratório" unit="cálc." min={0} max={20} value={calcs} onChange={(value) => setCalcs(Math.round(value))} />
+      <GlassButton size="sm" disabled={goals.save.isPending} onClick={() => goals.save.mutate({ minutes, lessons, calcs }, { onSuccess: onClose })}>
         {goals.save.isPending ? "Salvando" : "Salvar metas"}
       </GlassButton>
     </div>
@@ -35,7 +37,7 @@ export default function GoalDialog() {
       <DialogContent className="w-[calc(100%-2rem)] rounded-[24px] border-ink/15 bg-surface-solid text-ink sm:rounded-[24px]">
         <div>
           <DialogTitle className="font-heading text-[18px] font-extrabold text-ink">Metas diárias</DialogTitle>
-          <DialogDescription className="mt-2 text-[13px] text-ink-muted">Aulas concluídas e simulados contam sozinhos.</DialogDescription>
+          <DialogDescription className="mt-2 text-[13px] text-ink-muted">Tudo é contado sozinho enquanto você estuda. Use zero para tirar aulas ou cálculos da meta.</DialogDescription>
         </div>
         <GoalForm goals={goals} onClose={() => setOpen(false)} />
       </DialogContent>

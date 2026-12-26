@@ -87,6 +87,7 @@ function DinamicaPage() {
               </GlassButton>
               <Slider
                 aria-label="Instante da simulação"
+                data-scrub
                 className="h-8 flex-1"
                 min={0}
                 max={sim.duration}

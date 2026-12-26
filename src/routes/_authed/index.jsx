@@ -10,9 +10,8 @@ import ShortcutGrid from "@/components/home/ShortcutGrid";
 import RankingCard from "@/components/home/RankingCard";
 import MyTracksButton from "@/components/home/MyTracksButton";
 import TodayPlan from "@/components/home/TodayPlan";
-import { useDailyGoals } from "@/hooks/use-daily-goals";
 import { getDashboard, getRanking } from "@/lib/server-fns";
-import { buildStats, dayKey, lessonsOn, minutesOn, streakDays } from "@/lib/study-metrics";
+import { buildStats, streakDays } from "@/lib/study-metrics";
 
 export const Route = createFileRoute("/_authed/")({
   loader: async () => {
@@ -30,9 +29,7 @@ export const Route = createFileRoute("/_authed/")({
 
 function InicioPage() {
   const { totals, active, activity, reading, ranking } = Route.useLoaderData();
-  const goals = useDailyGoals();
   const streak = streakDays(activity);
-  const minutes = minutesOn(activity, dayKey(new Date()));
   const stats = buildStats(totals, streak);
 
   const nextLesson = active?.next ?? null;
@@ -68,9 +65,7 @@ function InicioPage() {
           ) : null}
 
           <section className="rise" style={{ animationDelay: "190ms" }}>
-            <DailyGoalCard
-              goal={{ minutes, goal: goals.minutes, lessons: lessonsOn(activity, dayKey(new Date())), lessonsGoal: goals.lessons, streakDays: streak }}
-            />
+            <DailyGoalCard streak={streak} />
           </section>
 
           <section className="rise" style={{ animationDelay: "210ms" }}>
