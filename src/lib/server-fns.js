@@ -1,27 +1,34 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { LEVELS } from "@/lib/shelves";
 
-// Acervo da Biblioteca: estantes ordenadas por shelf_order.
+// Acervo da Biblioteca, com a contagem de cada filtro já considerando os demais.
 export const listBooks = createServerFn({ method: "GET" })
   .middleware([requireUser])
-  .validator(z.object({ q: z.string().max(80).optional() }))
+  .validator(z.object({ q: z.string().max(80).optional(), shelf: z.string().max(80).optional(), level: z.enum(LEVELS).optional() }))
   .handler(async ({ data, context }) => {
-    const base44 = context.getBase44();
-    const q = (data?.q ?? "").trim();
-    if (!q) return base44.entities.Book.list("shelf_order", 200);
+    const { Book } = context.getBase44().entities;
+    const q = (data.q ?? "").trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const search = q ? { $or: ["title", "author", "shelf"].map((field) => ({ [field]: { $regex: q, $options: "i" } })) } : {};
+    const shelf = data.shelf ? { shelf: data.shelf } : {};
+    const level = data.level ? { level: data.level } : {};
 
-    const page = await base44.entities.Book.filter(
-      {
-        $or: [
-          { title: { $regex: q, $options: "i" } },
-          { author: { $regex: q, $options: "i" } },
-          { shelf: { $regex: q, $options: "i" } },
-        ],
-      },
-      { limit: 60 },
-    );
-    return page.items;
+    const [page, names, byShelf, byLevel] = await Promise.all([
+      Book.filter({ ...search, ...shelf, ...level }, { sort: "shelf_order", limit: 200 }),
+      Book.aggregate({ groupBy: "shelf", min: ["shelf_order"] }),
+      Book.aggregate({ query: { ...search, ...level }, groupBy: "shelf" }),
+      Book.aggregate({ query: { ...search, ...shelf }, groupBy: "level" }),
+    ]);
+    const countOf = (rows, field, id) => rows.find((row) => row[field] === id)?.count ?? 0;
+
+    return {
+      books: page.items,
+      shelves: names.rows
+        .sort((a, b) => a.min_shelf_order - b.min_shelf_order)
+        .map((row) => ({ id: row.shelf, count: countOf(byShelf.rows, "shelf", row.shelf) })),
+      levels: LEVELS.map((id) => ({ id, count: countOf(byLevel.rows, "level", id) })),
+    };
   });
 
 export const getBook = createServerFn({ method: "GET" })
@@ -387,12 +394,14 @@ export const getDashboard = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const base44 = context.getBase44();
-    const [tracks, lessons, progress, quizzes, attempts, books] = await Promise.all([
+    // Só os registros do próprio aluno, senão as metas de um administrador somariam os de todos.
+    const mine = { created_by_id: context.user.id };
+    const [tracks, lessons, { items: progress }, quizzes, { items: attempts }, books] = await Promise.all([
       base44.entities.Track.list("order", 50),
       base44.entities.Lesson.list("order", 500),
-      base44.entities.LessonProgress.list("-updated_date", 500),
+      base44.entities.LessonProgress.filter(mine, { sort: "-updated_date", limit: 500 }),
       base44.entities.Quiz.list("order", 50),
-      base44.entities.QuizAttempt.list("-finished_at", 100),
+      base44.entities.QuizAttempt.filter(mine, { sort: "-finished_at", limit: 100 }),
       base44.entities.Book.list("shelf_order", 50),
     ]);
 
@@ -405,7 +414,7 @@ export const getDashboard = createServerFn({ method: "GET" })
       if (row.status !== "concluida") return;
       const at = row.completed_at || row.updated_date;
       if (!at) return;
-      activity.push({ at, minutes: lessonById.get(row.lesson_id)?.duration_min ?? 0 });
+      activity.push({ at, minutes: lessonById.get(row.lesson_id)?.duration_min ?? 0, lesson: true });
     });
     attempts.forEach((attempt) => {
       if (!attempt.finished_at) return;

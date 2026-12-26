@@ -20,6 +20,14 @@
       "items": {
         "type": "string"
       }
+    },
+    "daily_goal_min": {
+      "type": "number",
+      "description": "Meta di\u00e1ria de estudo, em minutos"
+    },
+    "daily_goal_lessons": {
+      "type": "number",
+      "description": "Meta di\u00e1ria de aulas conclu\u00eddas"
     }
   },
   "required": [

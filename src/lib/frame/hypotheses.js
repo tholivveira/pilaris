@@ -1,6 +1,6 @@
 // Hipóteses de cálculo, repetidas na tela e nos documentos exportados.
 export const STATIC_HYPOTHESES =
-  "Pórtico plano, material elástico linear, seção constante, ligações rígidas e pequenas deformações. Cargas majoradas por 1,4 na verificação. No concreto só a compressão é comparada com a resistência; a tração exige armadura, que não é dimensionada aqui. A flambagem usa comprimento igual ao da barra. Cortante, fissuração, efeitos de segunda ordem e limites de deslocamento da norma não são verificados.";
+  "Pórtico plano, material elástico linear, seção constante, ligações rígidas e pequenas deformações. Cargas majoradas por 1,4 na verificação. No concreto só a compressão é comparada com a resistência; a tração exige armadura, que não é dimensionada aqui. A flambagem usa comprimento igual ao da barra. Cortante, fissuração, fluência e efeitos de segunda ordem não são verificados. O memorial em PDF compara a flecha elástica com o vão dividido por 250.";
 
 const DYNAMIC_BASE =
   "Resposta elástica no tempo (método de Newmark), com a massa concentrada nos nós. Vento e sismo são sinais sintéticos com espectros de Davenport e Kanai-Tajimi, não registros reais nem espectros de norma. Cargas majoradas por 1,4. No concreto só a compressão é verificada. Cortante, fadiga e plastificação ficam de fora. Ruptura aqui significa o primeiro ponto que atinge a resistência.";

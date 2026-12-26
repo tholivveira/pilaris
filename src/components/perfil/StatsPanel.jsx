@@ -2,10 +2,12 @@ import GlassCard from "@/components/glass/GlassCard";
 import StudyTimeChart from "@/components/perfil/StudyTimeChart";
 import TrackProgressList from "@/components/perfil/TrackProgressList";
 import PerformanceReportButton from "@/components/perfil/PerformanceReportButton";
-import { DAILY_GOAL_MIN, formatMinutes } from "@/lib/study-metrics";
+import { useDailyGoals } from "@/hooks/use-daily-goals";
+import { formatMinutes } from "@/lib/study-metrics";
 
 export default function StatsPanel({ stats, userName }) {
   const { totals, tracks, activity } = stats;
+  const { minutes: goalMinutes } = useDailyGoals();
   const cells = [
     { value: formatMinutes(totals.minutes), label: "Tempo de estudo" },
     { value: `${totals.lessons_done} / ${totals.lessons_total}`, label: "Aulas concluídas" },
@@ -44,7 +46,7 @@ export default function StatsPanel({ stats, userName }) {
             <h3 className="font-heading text-[13.5px] font-extrabold tracking-[-0.01em] text-ink">Últimos 14 dias</h3>
             <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">min / dia</span>
           </div>
-          <StudyTimeChart activity={activity} goal={DAILY_GOAL_MIN} />
+          <StudyTimeChart activity={activity} goal={goalMinutes} />
         </div>
       </GlassCard>
 

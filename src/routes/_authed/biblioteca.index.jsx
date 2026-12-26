@@ -1,14 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
+import GlassButton from "@/components/glass/GlassButton";
 import GlassCard from "@/components/glass/GlassCard";
-import Shelf from "@/components/biblioteca/Shelf";
 import BookSearch from "@/components/biblioteca/BookSearch";
+import FilterChips from "@/components/biblioteca/FilterChips";
+import LevelMark from "@/components/biblioteca/LevelMark";
+import Shelf from "@/components/biblioteca/Shelf";
 import { listReading } from "@/lib/reading-fns";
 import { listBooks } from "@/lib/server-fns";
+import { LEVELS, groupByShelf } from "@/lib/shelves";
+
+const text = (value) => (typeof value === "string" && value ? value.slice(0, 80) : undefined);
 
 export const Route = createFileRoute("/_authed/biblioteca/")({
-  validateSearch: (search) => ({ q: typeof search.q === "string" && search.q ? search.q : undefined }),
-  loaderDeps: ({ search }) => ({ q: search.q }),
-  loader: ({ deps }) => Promise.all([listBooks({ data: { q: deps.q } }), listReading()]),
+  validateSearch: (search) => ({
+    q: text(search.q),
+    categoria: text(search.categoria),
+    nivel: LEVELS.includes(search.nivel) ? search.nivel : undefined,
+  }),
+  loaderDeps: ({ search }) => search,
+  loader: ({ deps }) =>
+    Promise.all([listBooks({ data: { q: deps.q, shelf: deps.categoria, level: deps.nivel } }), listReading()]),
   head: () => ({
     meta: [
       { title: "Biblioteca · Pilaris" },
@@ -18,48 +29,51 @@ export const Route = createFileRoute("/_authed/biblioteca/")({
   component: BibliotecaPage,
 });
 
-function groupByShelf(books) {
-  const map = new Map();
-  for (const book of books) {
-    if (!map.has(book.shelf)) map.set(book.shelf, []);
-    map.get(book.shelf).push(book);
-  }
-  return [...map.entries()].map(([name, items]) => ({ name, books: items }));
-}
-
 function BibliotecaPage() {
-  const [books, reading] = Route.useLoaderData();
-  const { q } = Route.useSearch();
-  const shelves = groupByShelf(books);
+  const [{ books, shelves, levels }, reading] = Route.useLoaderData();
+  const { q, categoria, nivel } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const filter = (patch) => navigate({ search: (current) => ({ ...current, ...patch }), replace: true, resetScroll: false });
+  const filtered = q || categoria || nivel;
 
   return (
     <div className="space-y-5">
-      <GlassCard radius="lg" className="p-6 sm:p-7">
-        <p className="eyebrow">Acervo técnico</p>
-        <h1 className="display-title mt-3 text-[30px] text-ink sm:text-[34px]">Biblioteca</h1>
-        <p className="mt-2 max-w-[48ch] text-[13.5px] leading-relaxed text-ink-soft">
-          {books.length} títulos de Engenharia Civil em estantes, das bases matemáticas às normas técnicas.
-        </p>
-        <div className="mt-5">
-          <BookSearch value={q} />
+      <GlassCard radius="lg" className="space-y-5 p-6 sm:p-7">
+        <div>
+          <h1 className="display-title text-[30px] text-ink sm:text-[34px]">Biblioteca</h1>
+          <p className="mt-2 max-w-[52ch] text-[13.5px] leading-relaxed text-ink-soft">
+            Uma estante para cada área, com os livros do mais simples ao mais avançado.
+          </p>
         </div>
+        <BookSearch value={q} />
+        <FilterChips label="Categoria" allLabel="Todas" options={shelves} value={categoria} onChange={(next) => filter({ categoria: next })} />
+        <FilterChips
+          label="Nível"
+          allLabel="Todos"
+          options={levels.map((level) => ({ ...level, mark: <LevelMark level={level.id} /> }))}
+          value={nivel}
+          onChange={(next) => filter({ nivel: next })}
+        />
       </GlassCard>
 
-      {q ? (
-        <p className="px-1 text-[12px] text-ink-muted">
-          {books.length} resultado(s) para “{q}”
+      <div className="flex min-h-[44px] items-center justify-between gap-3 px-1">
+        <p role="status" className="text-[13px] text-ink-soft">
+          {books.length} {books.length === 1 ? "livro" : "livros"}
+          {q ? ` para “${q}”` : ""}
         </p>
-      ) : null}
+        {categoria || nivel ? (
+          <GlassButton variant="quiet" size="sm" onClick={() => filter({ categoria: undefined, nivel: undefined })}>
+            Limpar filtros
+          </GlassButton>
+        ) : null}
+      </div>
 
-      {books.length ? (
-        <div className="bookcase rise">
-          {shelves.map((shelf) => (
-            <Shelf key={shelf.name} name={shelf.name} books={shelf.books} reading={reading} />
-          ))}
-        </div>
-      ) : (
+      {groupByShelf(books).map((shelf) => (
+        <Shelf key={shelf.name} name={shelf.name} books={shelf.books} reading={reading} />
+      ))}
+      {books.length ? null : (
         <p className="py-8 text-center text-[13px] text-ink-muted">
-          {q ? "Nenhum livro encontrado. Tente outro título, autor ou estante." : "Nenhum livro cadastrado ainda."}
+          {filtered ? "Nenhum livro com essa combinação. Mude a busca ou limpe os filtros." : "Nenhum livro cadastrado ainda."}
         </p>
       )}
     </div>

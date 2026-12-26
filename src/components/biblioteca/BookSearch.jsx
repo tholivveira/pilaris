@@ -10,7 +10,7 @@ export default function BookSearch({ value: applied }) {
     const trimmed = value.trim();
     if (trimmed === (applied ?? "")) return;
     const timer = setTimeout(() => {
-      navigate({ to: "/biblioteca", search: trimmed ? { q: trimmed } : {}, replace: true });
+      navigate({ to: "/biblioteca", search: (current) => ({ ...current, q: trimmed || undefined }), replace: true });
     }, 350);
     return () => clearTimeout(timer);
   }, [value, applied, navigate]);

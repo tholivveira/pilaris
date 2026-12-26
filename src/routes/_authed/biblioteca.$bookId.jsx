@@ -5,6 +5,7 @@ import GlassCard from "@/components/glass/GlassCard";
 import Chip from "@/components/glass/Chip";
 import ReadingMarker from "@/components/biblioteca/ReadingMarker";
 import ReadingPlan from "@/components/biblioteca/ReadingPlan";
+import NotesPanel from "@/components/notas/NotesPanel";
 import { getReading } from "@/lib/reading-fns";
 import { getBook } from "@/lib/server-fns";
 
@@ -54,6 +55,12 @@ function BookPage() {
       </GlassCard>
 
       {book.pages ? <ReadingMarker key={book.id} bookId={book.id} pages={book.pages} saved={saved} /> : null}
+
+      <NotesPanel
+        key={`notas-${book.id}`}
+        source={{ kind: "livro", source_id: book.id, source_title: book.title, ...(saved ? { page: saved } : {}) }}
+        hint={saved ? `A nota guarda a página marcada: ${saved}.` : "Marque a página atual para guardá-la junto com a nota."}
+      />
 
       <GlassCard radius="lg" className="p-5 sm:p-7">
         <h2 className="font-heading text-[15px] font-extrabold tracking-[-0.01em] text-ink">Sobre o livro</h2>

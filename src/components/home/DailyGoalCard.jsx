@@ -1,6 +1,7 @@
 import GlassCard from "@/components/glass/GlassCard";
 import ProgressBar from "@/components/glass/ProgressBar";
 import FuelBurner from "@/components/home/FuelBurner";
+import GoalDialog from "@/components/home/GoalDialog";
 import StreakBadge from "@/components/home/StreakBadge";
 
 export default function DailyGoalCard({ goal }) {
@@ -29,6 +30,17 @@ export default function DailyGoalCard({ goal }) {
             ? `Combustível para mais ${remaining} min. Estude para alimentar a chama.`
             : "Todo o combustível de hoje foi queimado. Meta concluída."}
         </p>
+
+        <div className="mt-3 flex items-baseline justify-between text-[12.5px] font-semibold text-ink-soft">
+          Aulas concluídas hoje
+          <span className="num text-ink">
+            {goal.lessons} / {goal.lessonsGoal}
+          </span>
+        </div>
+        <ProgressBar value={Math.min(100, Math.round((goal.lessons / goal.lessonsGoal) * 100))} className="mt-2 h-1.5" />
+        <div className="mt-1.5">
+          <GoalDialog />
+        </div>
       </div>
     </GlassCard>
   );

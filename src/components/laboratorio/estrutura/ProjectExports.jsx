@@ -26,7 +26,7 @@ export default function ProjectExports({ model, onName, simulation }) {
         <ReportButton label="Desempenho estrutural" build={() => buildPerformance(model, simulation)} />
       </div>
       <p className="text-[12px] leading-relaxed text-ink-muted">
-        O memorial desenha cada viga e pilar, com tensões, deformações e contas. O desempenho simula máquina, impacto, veículo, rajada e sismo
+        O memorial traz a conclusão, cada viga e pilar com tensões, deformações e contas, flechas, esbeltez e as curvas de carga. O desempenho simula máquina, impacto, veículo, rajada e sismo
         {simulation ? " com os valores ajustados nesta tela." : " com valores padrão; ajuste-os em Cargas dinâmicas."}
       </p>
     </GlassCard>

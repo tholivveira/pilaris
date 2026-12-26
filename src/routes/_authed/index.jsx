@@ -9,8 +9,10 @@ import DailyGoalCard from "@/components/home/DailyGoalCard";
 import ShortcutGrid from "@/components/home/ShortcutGrid";
 import RankingCard from "@/components/home/RankingCard";
 import MyTracksButton from "@/components/home/MyTracksButton";
+import TodayPlan from "@/components/home/TodayPlan";
+import { useDailyGoals } from "@/hooks/use-daily-goals";
 import { getDashboard, getRanking } from "@/lib/server-fns";
-import { DAILY_GOAL_MIN, buildStats, dayKey, minutesOn, streakDays } from "@/lib/study-metrics";
+import { buildStats, dayKey, lessonsOn, minutesOn, streakDays } from "@/lib/study-metrics";
 
 export const Route = createFileRoute("/_authed/")({
   loader: async () => {
@@ -28,6 +30,7 @@ export const Route = createFileRoute("/_authed/")({
 
 function InicioPage() {
   const { totals, active, activity, reading, ranking } = Route.useLoaderData();
+  const goals = useDailyGoals();
   const streak = streakDays(activity);
   const minutes = minutesOn(activity, dayKey(new Date()));
   const stats = buildStats(totals, streak);
@@ -65,7 +68,14 @@ function InicioPage() {
           ) : null}
 
           <section className="rise" style={{ animationDelay: "190ms" }}>
-            <DailyGoalCard goal={{ minutes, goal: DAILY_GOAL_MIN, streakDays: streak }} />
+            <DailyGoalCard
+              goal={{ minutes, goal: goals.minutes, lessons: lessonsOn(activity, dayKey(new Date())), lessonsGoal: goals.lessons, streakDays: streak }}
+            />
+          </section>
+
+          <section className="rise" style={{ animationDelay: "210ms" }}>
+            <SectionHeader title="Plano de hoje" to="/cronograma" />
+            <TodayPlan />
           </section>
         </div>
       </div>

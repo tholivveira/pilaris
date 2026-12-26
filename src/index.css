@@ -584,6 +584,11 @@
   }
 }
 
+/* Trechos anotados nas aulas */
+::highlight(pilaris-nota) {
+  background-color: rgba(255, 159, 28, 0.36);
+}
+
 @keyframes rise {
   from {
     opacity: 0;

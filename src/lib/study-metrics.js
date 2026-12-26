@@ -18,6 +18,8 @@ export function minutesOn(activity, key) {
   );
 }
 
+export const lessonsOn = (activity, key) => activity.filter((item) => item.lesson && dayKey(item.at) === key).length;
+
 export function streakDays(activity) {
   const keys = new Set(activity.map((item) => dayKey(item.at)).filter(Boolean));
   const cursor = new Date();

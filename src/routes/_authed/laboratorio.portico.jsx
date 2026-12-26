@@ -12,6 +12,7 @@ import EditorResults from "@/components/laboratorio/estrutura/EditorResults";
 import EditorToolbar, { TOOLS } from "@/components/laboratorio/estrutura/EditorToolbar";
 import Inspector from "@/components/laboratorio/estrutura/Inspector";
 import LayerToggles from "@/components/laboratorio/estrutura/LayerToggles";
+import LoadResponse from "@/components/laboratorio/estrutura/LoadResponse";
 import PresetPicker from "@/components/laboratorio/estrutura/PresetPicker";
 import ProjectExports from "@/components/laboratorio/estrutura/ProjectExports";
 import SectionProbe from "@/components/laboratorio/estrutura/SectionProbe";
@@ -125,6 +126,7 @@ function PorticoPage() {
       {result.ok ? (
         <>
           <EditorResults model={model} result={result} names={names} selected={selected} onSelect={setSelected} />
+          <LoadResponse model={model} names={names} selected={selected} onSelect={setSelected} />
           <ProjectExports model={model} onName={(name) => change((current) => ({ ...current, name }), "name")} />
           <div className="flex flex-wrap gap-3">
             <Link to="/laboratorio/dinamica" className={glassButton({ size: "lg", className: "w-full sm:w-auto" })}>

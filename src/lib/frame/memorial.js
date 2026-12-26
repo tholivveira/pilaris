@@ -4,14 +4,14 @@ import { frameFigure } from "../pdf/frame-figure.js";
 import { memberFigure } from "../pdf/member-figure.js";
 import { STATIC_HYPOTHESES, STUDY_NOTE } from "./hypotheses.js";
 import { MATERIALS, SAFETY, sectionLabel } from "./materials.js";
+import { equilibriumRows, responseBlock, serviceChecks } from "./memorial-checks.js";
 import { memberNames } from "./model.js";
+import { loadResponse, microstrain } from "./response.js";
 import { analyze } from "./static.js";
 
 const SUPPORTS = { fixed: "Engaste", pinned: "Apoio fixo", roller: "Apoio móvel" };
 const point = (node) => `(${fmt(node.x, 2)}; ${fmt(node.y, 2)})`;
 const signed = (value, digits) => `${value < 0 ? "-" : "+"} ${fmt(Math.abs(value), digits)}`;
-/** Tensão em MPa e E em kN/m²: deformação específica em milionésimos. */
-const strain = (stress, props) => ((stress * 1000) / props.E) * 1e6;
 
 export const status = (item) => {
   if (item.util > 1) return item.buckling > item.strength ? "Não atende: flambagem" : "Não atende: tensão";
@@ -52,7 +52,7 @@ function memberSheet(item, member, name) {
         const s = item.samples[k * quarter];
         return [
           fmt(s.pos, 2), fmt(s.N, 1), fmt(s.V, 1), fmt(s.M, 1), fmt(s.top, 2), fmt(s.bottom, 2),
-          fmt(strain(s.top, item.props), 0), fmt(strain(s.bottom, item.props), 0), fmt(Math.hypot(s.dx, s.dy) * 1000, 2),
+          fmt(microstrain(s.top, item.props), 0), fmt(microstrain(s.bottom, item.props), 0), fmt(Math.hypot(s.dx, s.dy) * 1000, 2),
         ];
       }),
     },
@@ -66,37 +66,57 @@ export function buildMemorial(model) {
   const names = memberNames(model);
   const nodes = new Map(model.nodes.map((node) => [node.id, node]));
   const byId = new Map(model.members.map((member) => [member.id, member]));
-  const columns = [...names.values()].filter((name) => name.startsWith("P")).length;
   const { members, reactions, critical } = result;
   const loaded = model.nodes.filter((node) => node.fx || node.fy);
   const materials = [...new Set(model.members.map((member) => member.material))].map((id) => MATERIALS[id]);
   const maxStress = Math.max(...members.map((item) => item.maxStress));
   const figure = (mode, caption) => ({ ...frameFigure({ model, names, members, mode }), caption });
   const isColumn = (item) => names.get(item.id).startsWith("P");
-  const ordered = [...members.filter((item) => !isColumn(item)), ...members.filter(isColumn)];
+  const beams = members.filter((item) => !isColumn(item));
+  const columns = members.filter(isColumn);
+  const ordered = [...beams, ...columns];
+  const response = loadResponse(model);
+  const { limit } = response.first;
+  const service = serviceChecks(model, beams, columns, names);
+  const attends = critical.util <= 1;
+  const conclusion = [
+    attends
+      ? `A tensão e a flambagem ficam dentro dos limites deste modelo. A barra mais solicitada é ${names.get(critical.id)}, com ${fmt(critical.util * 100, 0)}% da capacidade.`
+      : `${members.filter((item) => item.util > 1).map((item) => names.get(item.id)).join(", ")} ultrapassa a capacidade por tensão ou flambagem. Aumente a seção ou reduza a carga.`,
+    service.ok ? "Flechas e esbeltez também atendem." : "Há flecha ou esbeltez acima do limite: veja os quadros de serviço.",
+    members.some((item) => item.cracks) ? "Há concreto tracionado acima da resistência à tração: a armadura precisa ser dimensionada à parte." : "",
+  ].join(" ");
 
   const blocks = [
     {
-      heading: "1. Resumo",
+      numbered: true,
+      heading: "Conclusão",
+      text: conclusion,
       kpis: [
-        { label: "Vigas e barras inclinadas", value: String(members.length - columns) },
-        { label: "Pilares", value: String(columns) },
-        { label: "Apoios", value: String(reactions.length) },
+        { label: "Situação", value: attends && service.ok ? "Atende" : "Não atende" },
+        {
+          label: "Carga limite",
+          value: response.applied && limit ? fmt(limit.factor * 100, 0) : "-",
+          unit: response.applied && limit ? `% em ${names.get(response.first.id)}` : "",
+        },
+        { label: "Vigas e pilares", value: `${beams.length} e ${columns.length}` },
         { label: "Maior uso", value: fmt(critical.util * 100, 0), unit: `% em ${names.get(critical.id)}` },
         { label: "Tensão máxima", value: fmt(maxStress, 2), unit: "MPa" },
         { label: "Deslocamento máximo", value: fmt(result.maxDisp * 1000, 2), unit: "mm" },
       ],
     },
-    { heading: "2. Desenho da estrutura", figure: figure("geometria", "Cotas em metros, de eixo a eixo. V identifica vigas e barras inclinadas; P, pilares.") },
+    { numbered: true, heading: "Desenho da estrutura", figure: figure("geometria", "Cotas em metros, de eixo a eixo. V identifica vigas e barras inclinadas; P, pilares.") },
     {
-      heading: "3. Materiais",
+      numbered: true,
+      heading: "Materiais",
       table: {
         head: ["Material", "E (GPa)", "Peso (kN/m³)", "Resistência de cálculo (MPa)", "Tração que fissura (MPa)"],
         rows: materials.map((item) => [item.label, fmt(item.E, 0), fmt(item.weight, 1), fmt(item.limit, 1), item.crack ? fmt(item.crack, 1) : "-"]),
       },
     },
     {
-      heading: "4. Geometria e seções",
+      numbered: true,
+      heading: "Geometria e seções",
       table: {
         head: ["Barra", "Nó inicial (m)", "Nó final (m)", "L (m)", "Seção", "A (cm²)", "I (cm^4)", "W (cm³)"],
         widths: [0.7, 1.4, 1.4, 0.8, 1.5, 0.9, 1.1, 0.9],
@@ -110,7 +130,8 @@ export function buildMemorial(model) {
       },
     },
     {
-      heading: "5. Ações",
+      numbered: true,
+      heading: "Ações",
       text: `Peso próprio ${model.selfWeight ? "incluído" : "não incluído"}. Coeficiente de majoração nas verificações: ${fmt(SAFETY, 1)}. Os esforços e as tensões das tabelas são característicos, sem majoração.`,
       table: {
         head: ["Barra", "Carga distribuída (kN/m)", "Peso próprio (kN/m)"],
@@ -127,7 +148,9 @@ export function buildMemorial(model) {
         }]
       : []),
     {
-      heading: "6. Reações de apoio",
+      numbered: true,
+      heading: "Reações de apoio e equilíbrio",
+      rows: equilibriumRows(model, members, reactions),
       table: {
         head: ["Apoio (m)", "Tipo", "Horizontal (kN)", "Vertical (kN)", "Momento (kN·m)"],
         align: ["left", "left"],
@@ -137,13 +160,14 @@ export function buildMemorial(model) {
         ],
       },
     },
-    { heading: "7. Tensões", figure: figure("tensoes", "Laranja: tração. Cinza-escuro: compressão. Vermelho: acima da resistência. Quanto mais forte a cor, maior a tensão.") },
-    { heading: "8. Deformada", figure: figure("deformada", "Tracejado: posição original.") },
-    { heading: "9. Momento fletor (kN·m)", figure: figure("M", "Desenhado do lado tracionado da barra.") },
-    { heading: "10. Esforço cortante (kN)", figure: figure("V") },
-    { heading: "11. Esforço normal (kN)", figure: figure("N", "Valores negativos são compressão.") },
+    { numbered: true, heading: "Tensões", figure: figure("tensoes", "Laranja: tração. Cinza-escuro: compressão. Vermelho: acima da resistência. Quanto mais forte a cor, maior a tensão.") },
+    { numbered: true, heading: "Deformada", figure: figure("deformada", "Tracejado: posição original.") },
+    { numbered: true, heading: "Momento fletor (kN·m)", figure: figure("M", "Desenhado do lado tracionado da barra.") },
+    { numbered: true, heading: "Esforço cortante (kN)", figure: figure("V") },
+    { numbered: true, heading: "Esforço normal (kN)", figure: figure("N", "Valores negativos são compressão.") },
     {
-      heading: "12. Quadro de verificação",
+      numbered: true,
+      heading: "Quadro de resistência",
       table: {
         head: ["Barra", "M máx. (kN·m)", "V máx. (kN)", "N máx. (kN)", "Tensão (MPa)", "Desloc. (mm)", "Uso (%)", "Situação"],
         widths: [0.7, 1, 0.9, 0.9, 1, 0.9, 0.7, 2.2],
@@ -154,20 +178,29 @@ export function buildMemorial(model) {
         ]),
       },
     },
+    ...service.blocks,
+    ...(response.applied ? [responseBlock(response, names)] : []),
     {
       newPage: true,
-      heading: "13. Fichas das vigas e dos pilares",
+      numbered: true,
+      heading: "Fichas das vigas e dos pilares",
       text: "Cada ficha traz o desenho da peça, a seção, os diagramas, as tensões e deformações em cinco pontos e as contas da seção mais solicitada. A deformação específica é a tensão dividida pelo módulo de elasticidade. Nos pilares, a fibra superior fica à esquerda quando a peça foi desenhada de baixo para cima.",
     },
     ...ordered.map((item) => memberSheet(item, byId.get(item.id), names.get(item.id))),
-    { heading: "14. Hipóteses", text: STATIC_HYPOTHESES },
+    { numbered: true, heading: "Hipóteses e limitações", text: STATIC_HYPOTHESES },
   ];
+  let section = 0;
+  const numbered = blocks.map((block) => {
+    if (!block.numbered) return block;
+    section += 1;
+    return { ...block, heading: `${section}. ${block.heading}` };
+  });
 
   const name = model.name?.trim();
   return {
     title: "Memorial de cálculo",
     subtitle: name || "Estrutura do editor",
-    blocks,
+    blocks: numbered,
     note: STUDY_NOTE,
     filename: `pilaris-memorial-${fileSlug(name ?? "")}`,
     meta: "Editor de estruturas",
