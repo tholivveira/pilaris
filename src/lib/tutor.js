@@ -8,19 +8,25 @@ export const startConversation = (userId, text) =>
     metadata: { name: text.slice(0, 70), user_id: userId },
   });
 
-// Filtra pelo dono: um administrador não deve ver as conversas dos alunos aqui.
+// `created_by_id` é gravado pela plataforma; `metadata` vem do navegador e não prova a posse.
+const isOwner = (conversation, userId) => Boolean(userId) && conversation?.created_by_id === userId;
+
+// Pede ao servidor só as conversas do próprio aluno, inclusive para administradores.
 export async function listConversations(userId) {
-  const conversations = await base44.agents.listConversations({ agent_name: AGENT });
+  const conversations = await base44.agents.listConversations({ q: { agent_name: AGENT, created_by_id: userId } });
   return conversations
-    .filter((item) => item.metadata?.user_id === userId)
+    .filter((item) => isOwner(item, userId) && item.metadata?.user_id === userId)
     .sort((a, b) => String(b.created_date).localeCompare(String(a.created_date)));
 }
 
-export const loadConversation = (id) =>
-  base44.agents.getConversation(id).catch((error) => {
-    if (error?.status === 404) return null;
+/** Conversa do próprio aluno. A de outra pessoa volta como inexistente. */
+export async function loadConversation(id, userId) {
+  const conversation = await base44.agents.getConversation(id).catch((error) => {
+    if (error?.status === 404 || error?.status === 403) return null;
     throw error;
   });
+  return isOwner(conversation, userId) ? conversation : null;
+}
 
 export const sendMessage = (conversation, content) =>
   base44.agents.addMessage(conversation, { role: "user", content });

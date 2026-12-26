@@ -5,8 +5,8 @@ import { loadConversation } from "@/lib/tutor";
 
 export const Route = createFileRoute("/_authed/tutor/$conversationId")({
   gcTime: 0, // ao reabrir, busca as mensagens mais recentes em vez da versão em cache
-  loader: async ({ params }) => {
-    const conversation = await loadConversation(params.conversationId);
+  loader: async ({ params, context }) => {
+    const conversation = await loadConversation(params.conversationId, context.user.id);
     if (!conversation) throw notFound();
     return conversation;
   },
