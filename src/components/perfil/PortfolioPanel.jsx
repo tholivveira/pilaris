@@ -11,7 +11,7 @@ const TABS = [
 ];
 
 const EMPTY = {
-  concluido: "Nenhum projeto concluído ainda. Gere o relatório de um projeto no Editor de estruturas e ele aparece aqui.",
+  concluido: "Nenhum projeto concluído ainda. Salve um projeto no Editor de estruturas e conclua a obra para ela aparecer aqui.",
   em_andamento: "Nenhuma obra em andamento. Salve um projeto no Editor de estruturas para acompanhar o avanço.",
 };
 

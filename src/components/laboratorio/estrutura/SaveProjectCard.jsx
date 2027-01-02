@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -20,6 +20,7 @@ const FIELD = "mt-1.5 h-11 rounded-[14px] border-ink/15 bg-ink/[0.04] text-ink";
 
 /** Salva a estrutura aberta no portfólio do perfil, com os dados da obra. */
 export default function SaveProjectCard({ model, onName, saved, onSaved, reported }) {
+  const router = useRouter();
   const save = useServerFn(saveProject);
   const [location, setLocation] = useState("");
   const [kind, setKind] = useState("residencial");
@@ -49,6 +50,8 @@ export default function SaveProjectCard({ model, onName, saved, onSaved, reporte
       });
       onSaved(project.id);
       toast.success(saved ? "Projeto atualizado no portfólio." : "Projeto salvo no portfólio.");
+      // O perfil já mostra o projeto na próxima visita.
+      await router.invalidate();
     } catch (error) {
       toast.error(error?.message || "Não foi possível salvar o projeto.");
     } finally {
@@ -129,6 +132,12 @@ export default function SaveProjectCard({ model, onName, saved, onSaved, reporte
             className={FIELD}
           />
         </div>
+
+        {reported && !saved ? (
+          <p className="rounded-[14px] border border-ink/10 bg-ink/[0.04] px-3 py-2 text-[12px] leading-relaxed text-ink-soft">
+            Relatório gerado. Salve no portfólio para guardar esta obra no seu perfil.
+          </p>
+        ) : null}
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
           <GlassButton type="submit" variant="primary" size="sm" disabled={busy}>
