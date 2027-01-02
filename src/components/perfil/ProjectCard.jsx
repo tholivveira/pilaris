@@ -82,7 +82,7 @@ export default function ProjectCard({ project }) {
         <span
           className={cn(
             "absolute right-3 top-3 rounded-full px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em]",
-            done ? "bg-brand text-brand-ink" : "bg-brand2 text-surface-solid",
+            done ? "bg-brand text-brand-ink" : "border border-ink/25 bg-surface-solid/90 text-ink-soft",
           )}
         >
           {done ? "Concluída" : "Em andamento"}
