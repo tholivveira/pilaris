@@ -1,7 +1,14 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatMinutes } from "@/lib/study-metrics";
 
-export const COLORS = ["hsl(var(--ink))", "hsl(var(--chart-2))", "hsl(var(--chart-1))", "hsl(var(--chart-5))", "hsl(var(--chart-4))"];
+// Série monocromática: cada trilha é um tom de tinta, do mais forte ao mais leve.
+export const COLORS = [
+  "hsl(var(--ink))",
+  "hsl(var(--ink) / 0.62)",
+  "hsl(var(--ink) / 0.42)",
+  "hsl(var(--ink) / 0.28)",
+  "hsl(var(--ink) / 0.16)",
+];
 const TICK = { fill: "currentColor", fontSize: 12, opacity: 0.7 };
 const FORMATS = {
   percent: (value) => `${value}%`,

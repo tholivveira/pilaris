@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { TrendingUp } from "lucide-react";
 import GlassCard from "@/components/glass/GlassCard";
 import Segmented from "@/components/laboratorio/Segmented";
 import MonthlyTracksChart, { COLORS } from "@/components/perfil/MonthlyTracksChart";
@@ -42,6 +43,16 @@ export default function EvolutionPanel({ stats }) {
         <Segmented options={METRICS} value={metric} onChange={setMetric} />
         <Segmented options={PERIODS} value={months} onChange={setMonths} />
       </div>
+
+      {pace.length ? (
+        <p className="mt-4 flex flex-wrap items-center gap-2 rounded-[16px] bg-ink/[0.05] px-4 py-3 text-[12.5px] leading-relaxed text-ink-soft">
+          <TrendingUp className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+          Onde você avança mais rápido:
+          <strong className="font-heading text-[13px] font-extrabold text-ink">{pace[0].title}</strong>
+          <span className="num text-ink">+{pace[0].gain}%</span>
+          nos últimos {months} meses
+        </p>
+      ) : null}
 
       {active.length ? (
         <>

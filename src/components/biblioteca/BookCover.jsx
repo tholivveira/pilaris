@@ -77,7 +77,7 @@ export default function BookCover({
         </div>
 
         <div
-          className="absolute inset-0 overflow-hidden rounded-r-[3px]"
+          className="absolute inset-0 overflow-hidden rounded-r-[3px] shadow-[0_18px_26px_-14px_rgba(0,0,0,0.5)] transition-shadow duration-500 group-hover:shadow-[0_30px_42px_-14px_rgba(0,0,0,0.65)]"
           style={{ ...board, transform: `translateZ(${depth / 2}px)` }}
         >
           <div aria-hidden="true" className="absolute inset-y-0 left-0 w-[8px] bg-gradient-to-r from-black/40 to-transparent" />

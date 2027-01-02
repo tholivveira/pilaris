@@ -6,6 +6,7 @@ import ContinueReading from "@/components/biblioteca/ContinueReading";
 import FilterChips from "@/components/biblioteca/FilterChips";
 import LevelMark from "@/components/biblioteca/LevelMark";
 import Shelf from "@/components/biblioteca/Shelf";
+import StatStrip from "@/components/glass/StatStrip";
 import Segmented from "@/components/laboratorio/Segmented";
 import { listReading } from "@/lib/reading-fns";
 import { listBooks } from "@/lib/server-fns";
@@ -45,17 +46,26 @@ function BibliotecaPage() {
   const filtered = q || categoria || nivel;
 
   return (
-    <div className="space-y-5">
+    <div className="stagger space-y-5">
       <GlassCard radius="lg" className="space-y-5 p-6 sm:p-7">
         <div className="grid items-center gap-5 md:grid-cols-2">
           <div>
-            <h1 className="display-title text-[30px] text-ink sm:text-[34px]">Biblioteca</h1>
+            <p className="eyebrow">Acervo técnico</p>
+            <h1 className="display-title mt-2 text-[30px] text-ink sm:text-[34px]">Biblioteca</h1>
             <p className="mt-2 max-w-[52ch] text-[13.5px] leading-relaxed text-ink-soft">
               Uma estante para cada área, com os livros do mais simples ao mais avançado.
             </p>
           </div>
           <BookSearch value={q} />
         </div>
+        <StatStrip
+          stats={[
+            { value: books.length, label: "livros" },
+            { value: shelves.length, label: "estantes" },
+            { value: Object.keys(reading).length, label: "em leitura" },
+          ]}
+          className="border-t border-ink/10 pt-4"
+        />
         <FilterChips label="Categoria" allLabel="Todas" options={shelves} value={categoria} onChange={(next) => filter({ categoria: next })} />
         <FilterChips
           label="Nível"

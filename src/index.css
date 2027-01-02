@@ -354,7 +354,7 @@
     --cavity-shade: rgba(0, 0, 0, 0.3);
     --shelf-light: rgba(255, 255, 255, 0.6);
     --book-w: 78px;
-    --edge: 78px;
+    --edge: 100px;
     --row: calc(var(--book-w) * 1.5 + var(--edge) + 42px);
     overflow: hidden;
     border: 10px solid hsl(var(--board));
@@ -376,6 +376,11 @@
   .bookcase-plate {
     background: linear-gradient(hsl(var(--board)), hsl(var(--board-dim)));
     border-bottom: 1px solid hsl(var(--ink) / 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  .dark .bookcase-plate {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
   .bookcase-shelves {
@@ -424,7 +429,7 @@
   }
 
   .bookcase-label {
-    height: calc(var(--edge) - 36px);
+    min-height: calc(var(--edge) - 36px);
     flex-shrink: 0;
   }
 
@@ -621,6 +626,35 @@
 
 .rise {
   animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Blocos de uma página entram em cascata. */
+.stagger > * {
+  animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stagger > *:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.stagger > *:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.stagger > *:nth-child(4) {
+  animation-delay: 180ms;
+}
+
+.stagger > *:nth-child(5) {
+  animation-delay: 240ms;
+}
+
+.stagger > *:nth-child(6) {
+  animation-delay: 300ms;
+}
+
+.stagger > *:nth-child(n + 7) {
+  animation-delay: 360ms;
 }
 
 @keyframes fuel-wave {

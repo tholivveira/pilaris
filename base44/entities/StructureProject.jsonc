@@ -1,0 +1,103 @@
+{
+  "name": "StructureProject",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Nome do projeto estrutural"
+    },
+    "location": {
+      "type": "string",
+      "description": "Cidade ou local da obra"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "residencial",
+        "comercial",
+        "industrial"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "purple"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "em_andamento",
+        "concluido"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "em_andamento"
+    },
+    "stage": {
+      "type": "string",
+      "description": "Fase atual da obra, ex.: Funda\u00e7\u00e3o, Estrutura"
+    },
+    "progress": {
+      "type": "number",
+      "default": 0,
+      "description": "Avan\u00e7o da obra, de 0 a 100"
+    },
+    "model": {
+      "type": "string",
+      "description": "Estrutura do editor em JSON (n\u00f3s e barras)"
+    },
+    "report_generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Quando o relat\u00f3rio em PDF foi gerado"
+    }
+  },
+  "required": [
+    "title",
+    "kind",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

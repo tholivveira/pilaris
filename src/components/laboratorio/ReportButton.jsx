@@ -4,7 +4,7 @@ import GlassButton from "@/components/glass/GlassButton";
 import { downloadReport } from "@/lib/report";
 
 /** Recebe o conteúdo pronto (`title`, `blocks`...) ou `build`, que o monta só no clique. */
-export default function ReportButton({ build, label = "Relatório PDF", variant = "glass", className, ...report }) {
+export default function ReportButton({ build, label = "Relatório PDF", variant = "glass", className, onDone, ...report }) {
   const [busy, setBusy] = useState(false);
 
   const generate = async () => {
@@ -13,6 +13,7 @@ export default function ReportButton({ build, label = "Relatório PDF", variant 
       // Deixa o estado de espera aparecer antes do cálculo.
       await new Promise((resolve) => setTimeout(resolve, 40));
       await downloadReport(build ? await build() : report);
+      onDone?.();
     } finally {
       setBusy(false);
     }

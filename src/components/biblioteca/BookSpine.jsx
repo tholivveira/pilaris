@@ -6,12 +6,12 @@ import { coverOf } from "@/lib/book-covers";
 const heightOf = (title) => 84 + ([...title].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 5) * 4;
 
 /** Livro visto pela lombada: a espessura acompanha o número de páginas. */
-export default function BookSpine({ book, page }) {
+export default function BookSpine({ book, page, index = 0 }) {
   const cover = coverOf(book.cover_style);
   const width = Math.min(64, Math.max(36, Math.round((book.pages || 420) / 14)));
 
   return (
-    <div className="bookcase-spine-slot">
+    <div className="bookcase-spine-slot rise" style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}>
       <Link
         to="/biblioteca/$bookId"
         params={{ bookId: book.id }}
