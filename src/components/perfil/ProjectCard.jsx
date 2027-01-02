@@ -110,7 +110,7 @@ export default function ProjectCard({ project }) {
           </span>
         </div>
 
-        <p className="absolute inset-x-3 bottom-3 flex items-center gap-1.5 text-[12px] font-medium text-white">
+        <p className="absolute bottom-3 left-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur-sm">
           <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
           <span className="truncate">{project.location?.trim() || "Local não informado"}</span>
         </p>
