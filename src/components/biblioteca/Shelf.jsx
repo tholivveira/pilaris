@@ -17,7 +17,7 @@ export default function Shelf({ name, books, reading, spines = false }) {
           <h2 className="font-heading text-[15.5px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{name}</h2>
           {hint ? <p className="mt-0.5 text-[12px] text-ink-muted">{hint}</p> : null}
         </div>
-        <p className="num shrink-0 text-[11.5px] text-ink-muted">
+        <p className="num shrink-0 rounded-full bg-ink/[0.06] px-2.5 py-1 text-[11px] text-ink-soft">
           {started ? `${started} em leitura · ` : ""}
           {books.length} {books.length === 1 ? "livro" : "livros"}
         </p>

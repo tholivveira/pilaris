@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bookmark, RefreshCw } from "lucide-react";
+import { Bookmark, BookOpen, RefreshCw } from "lucide-react";
 import BookCover from "@/components/biblioteca/BookCover";
 import LevelMark from "@/components/biblioteca/LevelMark";
 
@@ -34,12 +34,18 @@ export default function BookTile({ book, page, index = 0 }) {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 hidden flex-col justify-between rounded-[4px] bg-ink/92 p-2.5 text-surface-solid opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:flex"
           >
-            <p className="line-clamp-[7] text-[9.5px] leading-[1.5]">{book.summary}</p>
-            {book.topics?.length ? (
-              <p className="line-clamp-3 text-[8px] font-semibold uppercase leading-relaxed tracking-[0.1em] opacity-75">
-                {book.topics.slice(0, 4).join(" · ")}
+            <p className="line-clamp-[6] text-[9.5px] leading-[1.5]">{book.summary}</p>
+            <div>
+              {book.topics?.length ? (
+                <p className="line-clamp-2 text-[8px] font-semibold uppercase leading-relaxed tracking-[0.1em] opacity-75">
+                  {book.topics.slice(0, 3).join(" · ")}
+                </p>
+              ) : null}
+              <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-surface-solid/15 px-2 py-1 text-[8.5px] font-bold uppercase tracking-[0.14em]">
+                <BookOpen className="h-2.5 w-2.5" strokeWidth={2.4} />
+                Abrir
               </p>
-            ) : null}
+            </div>
           </div>
         </div>
 

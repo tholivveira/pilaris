@@ -34,7 +34,10 @@ export default function GlassTabBar() {
                   active ? "text-ink" : "text-ink-soft hover:text-ink",
                 )}
               >
-                <Icon className="h-[21px] w-[21px]" strokeWidth={active ? 2.2 : 1.7} />
+                <Icon
+                  className={cn("h-[21px] w-[21px] transition-transform duration-300", active && "scale-110")}
+                  strokeWidth={active ? 2.2 : 1.7}
+                />
                 <span className="text-[10.5px] font-semibold md:text-[11.5px]">{item.label}</span>
               </Link>
             );
