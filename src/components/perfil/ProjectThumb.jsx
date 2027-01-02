@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils";
 
 const W = 260;
 const H = 150;
-const PAD = 20;
+const PAD_X = 26;
+const PAD_Y = 34;
 
 /** Estrutura guardada no projeto, ou null quando o desenho não pode ser lido. */
 export function parseModel(raw) {
@@ -25,7 +26,7 @@ function geometry(model) {
   const maxY = Math.max(...ys);
   const spanX = maxX - minX || 1;
   const spanY = maxY - minY || 1;
-  const scale = Math.min((W - PAD * 2) / spanX, (H - PAD * 2) / spanY);
+  const scale = Math.min((W - PAD_X * 2) / spanX, (H - PAD_Y * 2) / spanY);
   const ox = (W - spanX * scale) / 2;
   const oy = (H - spanY * scale) / 2;
   const place = (node) => ({ x: ox + (node.x - minX) * scale, y: H - (oy + (node.y - minY) * scale) });
@@ -86,9 +87,13 @@ export default function ProjectThumb({ model, className }) {
               className="stroke-ink"
             />
           ))}
-          {drawing.nodes.map((node, index) => (
-            <circle key={index} cx={node.x} cy={node.y} r={node.support ? 3.4 : 2.6} className={node.support ? "fill-brand2" : "fill-ink"} />
-          ))}
+          {drawing.nodes.map((node, index) =>
+            node.support ? (
+              <circle key={index} cx={node.x} cy={node.y} r={3.4} className="fill-ink" />
+            ) : (
+              <circle key={index} cx={node.x} cy={node.y} r={2.4} strokeWidth="1.6" className="fill-surface-solid stroke-ink" />
+            ),
+          )}
         </>
       ) : (
         <g className="fill-ink/15">

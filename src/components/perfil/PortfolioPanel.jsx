@@ -17,9 +17,10 @@ const EMPTY = {
 
 /** Portfólio profissional e as construções em andamento. */
 export default function PortfolioPanel({ projects }) {
-  const [tab, setTab] = useState("concluido");
   const done = projects.filter((project) => project.status === "concluido");
   const running = projects.filter((project) => project.status !== "concluido");
+  // Abre na aba que tem conteúdo: obras em andamento quando ainda não há nada concluído.
+  const [tab, setTab] = useState(() => (done.length || !running.length ? "concluido" : "em_andamento"));
   const list = tab === "concluido" ? done : running;
 
   return (
